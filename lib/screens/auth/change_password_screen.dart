@@ -181,26 +181,27 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   Widget _buildBackButton() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: GestureDetector(
-        onTap: () {
-          if (Navigator.of(context).canPop()) {
-            Navigator.of(context).pop();
-          }
-        },
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.chevron_left, color: Colors.white, size: 26),
-            Text(
-              'Kembali',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
-              ),
+      padding: const EdgeInsets.only(left: 20, top: 16),
+      child: Material(
+        color: Colors.white.withOpacity(0.85),
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: () {
+            // Logika asli kamu tetap dipertahankan di sini
+            if (Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+          },
+          customBorder: const CircleBorder(),
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(
+              Icons.chevron_left,
+              size: 28,
+              color: AppTheme.primaryBlue,
             ),
-          ],
+          ),
         ),
       ),
     );

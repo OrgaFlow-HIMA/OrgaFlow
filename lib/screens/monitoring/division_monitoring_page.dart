@@ -72,27 +72,34 @@ class _DivisionMonitoringPageState extends State<DivisionMonitoringPage> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFDCE7FF),
-              Color(0xFFEDF2FF),
-              AppTheme.background,
-              Colors.white,
-            ],
-            stops: [0.0, 0.25, 0.65, 1.0],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 420,
+      body: Stack(
+        children: [
+          // ==========================================================
+          // 1. ALAS PUTIH STATIS DI PALING BAWAH (ANTI KEPOTONG)
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG
+          // ==========================================================
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 420,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [0.0, 0.25, 1.0],
+                ),
+              ),
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: _MonitoringSoftWavePainter(),
@@ -100,65 +107,75 @@ class _DivisionMonitoringPageState extends State<DivisionMonitoringPage> {
                 ),
               ),
             ),
+          ),
 
-            SafeArea(
-              bottom: false,
-              child: StreamBuilder<List<DivisionPerformance>>(
-                stream: _monitoringService.watchAllDivisionsPerformance(),
-                builder: (context, snapshot) {
-                  final divisions = snapshot.data ?? [];
-                  final isLoading =
-                      snapshot.connectionState == ConnectionState.waiting &&
-                      !snapshot.hasData;
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
+          SafeArea(
+            bottom: false,
+            child: StreamBuilder<List<DivisionPerformance>>(
+              stream: _monitoringService.watchAllDivisionsPerformance(),
+              builder: (context, snapshot) {
+                final divisions = snapshot.data ?? [];
+                final isLoading =
+                    snapshot.connectionState == ConnectionState.waiting &&
+                    !snapshot.hasData;
 
-                  return ListView(
-                    padding: EdgeInsets.zero,
-                    children: [
-                      // Header
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-                        child: _buildHeader(canPop),
+                return ListView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  padding: EdgeInsets.zero,
+                  children: [
+                    // Header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                      child: _buildHeader(canPop),
+                    ),
+
+                    // Panel Putih (Konten)
+                    Container(
+                      width: double.infinity,
+                      constraints: BoxConstraints(
+                        minHeight:
+                            MediaQuery.of(context).size.height *
+                            0.7, // 70% dari tinggi layar
                       ),
-
-                      // Panel Putih (Konten)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(28),
-                          ),
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
                         ),
-                        child: isLoading
-                            ? _buildLoading()
-                            : divisions.isEmpty
-                            ? _buildEmptyState()
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildSummaryBanner(divisions),
-                                  const SizedBox(height: 20),
-                                  _buildSectionHeader(),
-                                  const SizedBox(height: 12),
-                                  ...divisions.map(
-                                    (div) => Padding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 12,
-                                      ),
-                                      child: _buildDivisionCard(div),
-                                    ),
-                                  ),
-                                ],
-                              ),
                       ),
-                    ],
-                  );
-                },
-              ),
+                      child: isLoading
+                          ? _buildLoading()
+                          : divisions.isEmpty
+                          ? _buildEmptyState()
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _buildSummaryBanner(divisions),
+                                const SizedBox(height: 20),
+                                _buildSectionHeader(),
+                                const SizedBox(height: 12),
+                                ...divisions.map(
+                                  (div) => Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: _buildDivisionCard(div),
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ],
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -366,23 +366,13 @@ class _EditProfileModalState extends State<EditProfileModal> {
                       // Tombol Simpan
                       SizedBox(
                         width: double.infinity,
-                        height: 46,
+                        height: 48,
                         child: FilledButton.icon(
                           onPressed: _isSaving ? null : _handleSave,
-                          icon: _isSaving
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Icon(Icons.save_rounded, size: 16),
                           label: Text(
                             _isSaving ? 'Menyimpan...' : 'Simpan Perubahan',
                             style: const TextStyle(
-                              fontSize: 12,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

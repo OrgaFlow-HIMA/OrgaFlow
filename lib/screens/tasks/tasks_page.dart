@@ -128,7 +128,6 @@ class _TasksPageState extends State<TasksPage> {
   Widget build(BuildContext context) {
     final (title, subtitle) = _getHeader(widget.role);
 
-    // Stream yang sesuai dengan peran user
     Stream<List<Task>> taskStream;
     if (_isSekretaris) {
       taskStream = _taskService.watchAllTasks();
@@ -140,35 +139,48 @@ class _TasksPageState extends State<TasksPage> {
       taskStream = _taskService.watchTasksForMember(_currentUid);
     }
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFDCE7FF),
-            Color(0xFFEDF2FF),
-            AppTheme.background,
-            Colors.white,
-          ],
-          stops: [0.0, 0.25, 0.65, 1.0],
-        ),
-      ),
-      child: Stack(
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: Stack(
         children: [
+          // ==========================================================
+          // 1. ALAS PUTIH STATIS DI PALING BAWAH (ANTI KEPOTONG)
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG
+          // ==========================================================
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: 420,
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _TasksSoftBackgroundPainter(),
-                size: Size.infinite,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [0.0, 0.25, 1.0],
+                ),
+              ),
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _TasksSoftBackgroundPainter(),
+                  size: Size.infinite,
+                ),
               ),
             ),
           ),
 
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
           SafeArea(
             bottom: false,
             child: StreamBuilder<List<Task>>(
@@ -202,7 +214,9 @@ class _TasksPageState extends State<TasksPage> {
                     const Duration(milliseconds: 300),
                   ),
                   child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
                     padding: EdgeInsets.zero,
                     children: [
                       // Header judul + switcher tab
@@ -230,6 +244,11 @@ class _TasksPageState extends State<TasksPage> {
                       // Panel putih daftar tugas
                       Container(
                         width: double.infinity,
+                        constraints: BoxConstraints(
+                          minHeight:
+                              MediaQuery.of(context).size.height *
+                              0.7, // 70% dari tinggi layar
+                        ),
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
                         decoration: const BoxDecoration(
                           color: Colors.white,
@@ -239,6 +258,7 @@ class _TasksPageState extends State<TasksPage> {
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             _buildSectionHeader(),
                             const SizedBox(height: 16),
@@ -358,7 +378,7 @@ class _TasksPageState extends State<TasksPage> {
         Text(
           _sectionTitle,
           style: const TextStyle(
-            fontSize: 15,
+            fontSize: 18,
             fontWeight: FontWeight.w700,
             color: AppTheme.textPrimary,
           ),
@@ -366,7 +386,7 @@ class _TasksPageState extends State<TasksPage> {
         const SizedBox(height: 2),
         Text(
           _sectionSubtitle,
-          style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
         ),
       ],
     );

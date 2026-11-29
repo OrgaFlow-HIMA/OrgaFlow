@@ -166,9 +166,7 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Hasil tugas berhasil dikumpulkan! Menunggu konfirmasi Kadiv.',
-            ),
+            content: Text('Hasil tugas berhasil dikumpulkan!'),
             backgroundColor: AppTheme.success,
           ),
         );
@@ -445,7 +443,7 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
                           ],
                         )
                       : const Text(
-                          'Serahkan Tugas ke Kadiv',
+                          'Unggah Tugas',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,

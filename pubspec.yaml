@@ -34,7 +34,9 @@ flutter:
 
   assets:
     - .env
-    - assets/images/illustration-welcome.webp
+    - assets/images/illustration1_welcome.webp
+    - assets/images/illustration2_welcome.webp
+    - assets/images/illustration3_welcome.webp
     - assets/images/logo-ogf.png
     - assets/images/logo-textogf.png
 

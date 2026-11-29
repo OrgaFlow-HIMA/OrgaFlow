@@ -49,10 +49,16 @@ class _AuthGateState extends State<AuthGate> {
       debugPrint(
         '[OrgaFlow AuthGate] Memeriksa profil untuk UID: ${user.uid} (${user.email})',
       );
-      final profile = await _userService.getUserProfile(
-        user.uid,
-        email: user.email,
-      );
+
+      // Jalankan proses load profile DAN delay secara bersamaan
+      final results = await Future.wait([
+        _userService.getUserProfile(user.uid, email: user.email),
+        Future.delayed(
+          const Duration(milliseconds: 1500),
+        ), // Delay minimal 1.5 detik
+      ]);
+
+      final profile = results[0] as UserProfile?;
 
       if (!mounted) return;
 
@@ -148,7 +154,6 @@ class _AuthGateState extends State<AuthGate> {
               });
             },
             onRegisterSuccess: () {
-              // Bersihkan session error agar tidak terbawa ke layar login
               _sessionErrorMessage = null;
             },
           );
@@ -200,7 +205,7 @@ class _AuthGateState extends State<AuthGate> {
           );
         }
 
-        // Pengguna login (dari proses register atau login biasa), tapi profil belum dimuat
+        // Pengguna login, tapi profil belum dimuat
         if (_cachedProfile == null || _cachedProfile!.uid != user.uid) {
           if (!_isLoadingProfile) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -208,7 +213,6 @@ class _AuthGateState extends State<AuthGate> {
             });
           }
 
-          // Jika baru selesai register, jangan tampilkan loading screen
           if (_isJustRegistered) {
             return LoginScreen(
               key: const ValueKey('login_screen_after_register'),
@@ -256,69 +260,131 @@ class _AuthGateState extends State<AuthGate> {
     return Scaffold(
       key: key,
       backgroundColor: AppTheme.background,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.primaryBlue,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryBlue.withValues(alpha: 0.2),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.hub_rounded,
-                color: Colors.white,
-                size: 40,
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              AppConstants.appName,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                color: AppTheme.textPrimary,
-                letterSpacing: -0.4,
-              ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Memeriksa status sesi organisasi...',
-              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 24),
-            const SizedBox(
-              width: 24,
-              height: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2.4,
-                valueColor: AlwaysStoppedAnimation<Color>(AppTheme.accentBlue),
-              ),
-            ),
-            if (_sessionErrorMessage != null) ...[
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Text(
-                  _sessionErrorMessage!,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFDCE7FF), Color(0xFFEDF2FF), Colors.white],
+            stops: [0.0, 0.4, 1.0],
+          ),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // ===== LOGO TANPA BACKGROUND (Transparan) =====
+                Image.asset(
+                  'assets/images/logo-ogf.png',
+                  width: 100,
+                  height: 100,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    // Fallback icon jika gambar tidak ditemukan
+                    return const Icon(
+                      Icons.hub_rounded,
+                      size: 80,
+                      color: AppTheme.primaryBlue,
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 24),
+
+                // ===== JUDUL APLIKASI (GAMBAR DARI ASSETS) =====
+                Image.asset(
+                  'assets/images/logo-textogf.png',
+                  height: 32, // Sesuaikan tinggi agar proporsional
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    // Fallback ke teks jika gambar tidak ditemukan
+                    return const Text(
+                      AppConstants.appName,
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: AppTheme.textPrimary,
+                        letterSpacing: -0.6,
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Sistem Informasi Organisasi HIMA TI',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppTheme.error,
-                    fontSize: 13,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppTheme.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-              ),
-            ],
-          ],
+
+                const SizedBox(height: 40),
+
+                // ===== INDIKATOR LOADING TIPIS =====
+                const SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppTheme.primaryBlue,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Menyiapkan akun Anda...',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+
+                // ===== KOTAK ERROR (JIKA ADA) =====
+                if (_sessionErrorMessage != null) ...[
+                  const SizedBox(height: 32),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: AppTheme.errorBg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppTheme.error.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.error_outline_rounded,
+                          color: AppTheme.error,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _sessionErrorMessage!,
+                            style: const TextStyle(
+                              color: AppTheme.error,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );

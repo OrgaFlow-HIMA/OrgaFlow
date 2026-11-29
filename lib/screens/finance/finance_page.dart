@@ -254,35 +254,48 @@ class _FinancePageState extends State<FinancePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFDCE7FF),
-            Color(0xFFEDF2FF),
-            AppTheme.background,
-            Colors.white,
-          ],
-          stops: [0.0, 0.25, 0.65, 1.0],
-        ),
-      ),
-      child: Stack(
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: Stack(
         children: [
+          // ==========================================================
+          // 1. ALAS PUTIH STATIS DI PALING BAWAH (ANTI KEPOTONG)
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG
+          // ==========================================================
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: 420,
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _FinanceSoftBackgroundPainter(),
-                size: Size.infinite,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [0.0, 0.25, 1.0],
+                ),
+              ),
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _FinanceSoftBackgroundPainter(),
+                  size: Size.infinite,
+                ),
               ),
             ),
           ),
 
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
           SafeArea(
             bottom: false,
             child: StreamBuilder<List<FinanceTransaction>>(
@@ -317,7 +330,9 @@ class _FinancePageState extends State<FinancePage> {
                     const Duration(milliseconds: 300),
                   ),
                   child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
                     padding: EdgeInsets.zero,
                     children: [
                       // Bagian atas
@@ -326,7 +341,7 @@ class _FinancePageState extends State<FinancePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildTitleBlock(allTransactions), // ← pass list
+                            _buildTitleBlock(allTransactions),
                             const SizedBox(height: 16),
                             _buildSummaryCard(
                               saldoAktif,
@@ -345,6 +360,11 @@ class _FinancePageState extends State<FinancePage> {
                       // Panel putih
                       Container(
                         width: double.infinity,
+                        constraints: BoxConstraints(
+                          minHeight:
+                              MediaQuery.of(context).size.height *
+                              0.7, // 70% dari tinggi layar
+                        ),
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
                         decoration: const BoxDecoration(
                           color: Colors.white,
@@ -354,6 +374,7 @@ class _FinancePageState extends State<FinancePage> {
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             _buildSectionHeader(allTransactions: arusKas),
                             const SizedBox(height: 16),
@@ -382,13 +403,9 @@ class _FinancePageState extends State<FinancePage> {
             ),
           ),
 
-          // Tombol Tambah Kas di Kanan Bawah (FAB di atas Bottom Nav Bar)
+          // Tombol Tambah Kas di Kanan Bawah
           if (_isBendahara)
-            Positioned(
-              right: 20,
-              bottom: 115,
-              child: _buildAddButton(),
-            ),
+            Positioned(right: 20, bottom: 115, child: _buildAddButton()),
         ],
       ),
     );
@@ -431,7 +448,7 @@ class _FinancePageState extends State<FinancePage> {
         ),
         if (_canExportPdf) ...[
           const SizedBox(width: 8),
-          _buildPdfButton(allTransactions), // ← pass list
+          _buildPdfButton(allTransactions),
         ],
       ],
     );
@@ -489,7 +506,6 @@ class _FinancePageState extends State<FinancePage> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // ===== FOLDER BELAKANG =====
           Positioned(
             top: 18,
             left: 6,
@@ -503,16 +519,13 @@ class _FinancePageState extends State<FinancePage> {
             ),
           ),
 
-          // ===== FOLDER UTAMA =====
           CustomPaint(
             painter: _FolderCardPainter(color: baseColor),
             child: Padding(
-              // padding kiri diperkecil → menempel ke tepi lengkungan folder
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ===== Total Saldo =====
                   const Text(
                     'Total Saldo Kas',
                     style: TextStyle(
@@ -531,10 +544,7 @@ class _FinancePageState extends State<FinancePage> {
                       letterSpacing: 0.5,
                     ),
                   ),
-
                   const SizedBox(height: 32),
-
-                  // ===== Mini Stat =====
                   Row(
                     children: [
                       Expanded(
@@ -605,7 +615,7 @@ class _FinancePageState extends State<FinancePage> {
     );
   }
 
-  // ============ TAB SWITCHER (sliding) ============
+  // ============ TAB SWITCHER ============
 
   Widget _buildTabSwitcher({
     required int tagihanCount,
@@ -783,7 +793,6 @@ class _FinancePageState extends State<FinancePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ===== JUDUL + NOMINAL =====
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -850,13 +859,11 @@ class _FinancePageState extends State<FinancePage> {
             ),
           ],
 
-          // ===== TOMBOL AKSI =====
           const SizedBox(height: 12),
 
           if (_isBendahara)
             Row(
               children: [
-                // ----- Tombol Verifikasi (primary blue solid) -----
                 Expanded(
                   child: SizedBox(
                     height: 38,
@@ -882,8 +889,6 @@ class _FinancePageState extends State<FinancePage> {
                   ),
                 ),
                 const SizedBox(width: 8),
-
-                // ----- Tombol Hapus (outline merah) -----
                 SizedBox(
                   width: 38,
                   height: 38,
@@ -1227,7 +1232,6 @@ class _FinancePageState extends State<FinancePage> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ===== HEADER =====
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1272,13 +1276,9 @@ class _FinancePageState extends State<FinancePage> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 20),
-
-                // ===== TOMBOL AKSI =====
                 Row(
                   children: [
-                    // Batal
                     Expanded(
                       child: SizedBox(
                         height: 40,
@@ -1303,8 +1303,6 @@ class _FinancePageState extends State<FinancePage> {
                       ),
                     ),
                     const SizedBox(width: 8),
-
-                    // Hapus
                     Expanded(
                       child: SizedBox(
                         height: 40,
@@ -1442,30 +1440,20 @@ class _FolderCardPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = Path();
-    const tabWidth = 116.0; // Lebar tab
-    const tabHeight = 20.0; // Tinggi tab
-    const radius = 22.0; // Radius body
+    const tabWidth = 116.0;
+    const tabHeight = 20.0;
+    const radius = 22.0;
 
-    // Mulai dari kiri bawah tab
     path.moveTo(0, tabHeight);
-    path.lineTo(0, 16); // Sisi kiri tab
-    path.quadraticBezierTo(0, 0, 16, 0); // Sudut kiri atas tab
+    path.lineTo(0, 16);
+    path.quadraticBezierTo(0, 0, 16, 0);
 
-    // Garis atas tab
     path.lineTo(tabWidth - 16, 0);
 
-    // Lengkungan landai turun ke body (S-Curve halus)
-    path.quadraticBezierTo(
-      tabWidth + 15,
-      0, // Titik kontrol menarik ke kanan
-      tabWidth + 30,
-      tabHeight + 5, // Titik akhir turun
-    );
+    path.quadraticBezierTo(tabWidth + 15, 0, tabWidth + 30, tabHeight + 5);
 
-    // Garis lurus di atas body
     path.lineTo(size.width - radius, tabHeight + 5);
 
-    // Sudut kanan atas body
     path.quadraticBezierTo(
       size.width,
       tabHeight + 5,
@@ -1473,7 +1461,6 @@ class _FolderCardPainter extends CustomPainter {
       tabHeight + 5 + radius,
     );
 
-    // Sisi kanan body
     path.lineTo(size.width, size.height - radius);
     path.quadraticBezierTo(
       size.width,
@@ -1482,13 +1469,11 @@ class _FolderCardPainter extends CustomPainter {
       size.height,
     );
 
-    // Sisi bawah body
     path.lineTo(radius, size.height);
     path.quadraticBezierTo(0, size.height, 0, size.height - radius);
 
     path.close();
 
-    // Gambar dengan gradient
     final paint = Paint()
       ..shader = const LinearGradient(
         colors: [Color(0xFF2647B5), Color(0xFF1E3A8A)],

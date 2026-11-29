@@ -71,27 +71,34 @@ class _ProposalPageState extends State<ProposalPage> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFDCE7FF),
-              Color(0xFFEDF2FF),
-              AppTheme.background,
-              Colors.white,
-            ],
-            stops: [0.0, 0.25, 0.65, 1.0],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 420,
+      body: Stack(
+        children: [
+          // ==========================================================
+          // 1. ALAS PUTIH STATIS DI PALING BAWAH (ANTI KEPOTONG)
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG
+          // ==========================================================
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 420,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [0.0, 0.25, 1.0],
+                ),
+              ),
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: _ProposalSoftBackgroundPainter(),
@@ -99,140 +106,152 @@ class _ProposalPageState extends State<ProposalPage> {
                 ),
               ),
             ),
+          ),
 
-            SafeArea(
-              bottom: false,
-              child: StreamBuilder<List<Proposal>>(
-                stream: stream,
-                builder: (context, snapshot) {
-                  final all = snapshot.data ?? [];
-                  final isLoading =
-                      snapshot.connectionState == ConnectionState.waiting &&
-                      !snapshot.hasData;
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
+          SafeArea(
+            bottom: false,
+            child: StreamBuilder<List<Proposal>>(
+              stream: stream,
+              builder: (context, snapshot) {
+                final all = snapshot.data ?? [];
+                final isLoading =
+                    snapshot.connectionState == ConnectionState.waiting &&
+                    !snapshot.hasData;
 
-                  final filtered = all.where((p) {
-                    switch (_selectedFilterIndex) {
-                      case 1:
-                        return p.status == ProposalStatus.menunggu;
-                      case 2:
-                        return p.status == ProposalStatus.disetujui;
-                      case 3:
-                        return p.status == ProposalStatus.revisi ||
-                            p.status == ProposalStatus.ditolak;
-                      default:
-                        return true;
-                    }
-                  }).toList();
+                final filtered = all.where((p) {
+                  switch (_selectedFilterIndex) {
+                    case 1:
+                      return p.status == ProposalStatus.menunggu;
+                    case 2:
+                      return p.status == ProposalStatus.disetujui;
+                    case 3:
+                      return p.status == ProposalStatus.revisi ||
+                          p.status == ProposalStatus.ditolak;
+                    default:
+                      return true;
+                  }
+                }).toList();
 
-                  return ListView(
-                    padding: EdgeInsets.zero,
-                    children: [
-                      // ===== BAGIAN ATAS (HEADER + TAB) =====
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildHeader(),
-                            const SizedBox(height: 20),
-                            _buildFilterTabs(
-                              allCount: all.length,
-                              menungguCount: all
-                                  .where(
-                                    (x) => x.status == ProposalStatus.menunggu,
-                                  )
-                                  .length,
-                              disetujuiCount: all
-                                  .where(
-                                    (x) => x.status == ProposalStatus.disetujui,
-                                  )
-                                  .length,
-                              revisiCount: all
-                                  .where(
-                                    (x) =>
-                                        x.status == ProposalStatus.revisi ||
-                                        x.status == ProposalStatus.ditolak,
-                                  )
-                                  .length,
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      // ===== PANEL PUTIH (LIST) =====
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(28),
+                return ListView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  padding: EdgeInsets.zero,
+                  children: [
+                    // ===== BAGIAN ATAS (HEADER + TAB) =====
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildHeader(),
+                          const SizedBox(height: 20),
+                          _buildFilterTabs(
+                            allCount: all.length,
+                            menungguCount: all
+                                .where(
+                                  (x) => x.status == ProposalStatus.menunggu,
+                                )
+                                .length,
+                            disetujuiCount: all
+                                .where(
+                                  (x) => x.status == ProposalStatus.disetujui,
+                                )
+                                .length,
+                            revisiCount: all
+                                .where(
+                                  (x) =>
+                                      x.status == ProposalStatus.revisi ||
+                                      x.status == ProposalStatus.ditolak,
+                                )
+                                .length,
                           ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildSectionHeader(),
-                            const SizedBox(height: 16),
-                            if (isLoading)
-                              _buildLoading()
-                            else if (filtered.isEmpty)
-                              _buildEmptyState()
-                            else
-                              ...filtered.map(
-                                (p) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: _buildProposalCard(p),
-                                ),
-                              ),
-                          ],
+                        ],
+                      ),
+                    ),
+
+                    // ===== PANEL PUTIH (LIST) =====
+                    Container(
+                      width: double.infinity,
+                      constraints: BoxConstraints(
+                        minHeight:
+                            MediaQuery.of(context).size.height *
+                            0.7, // 70% dari tinggi layar
+                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
                         ),
                       ),
-                    ],
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildSectionHeader(),
+                          const SizedBox(height: 16),
+                          if (isLoading)
+                            _buildLoading()
+                          else if (filtered.isEmpty)
+                            _buildEmptyState()
+                          else
+                            ...filtered.map(
+                              (p) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: _buildProposalCard(p),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+
+          // ===== FAB Bulat (+) Buat Pengajuan =====
+          if (_canCreateProposal)
+            Positioned(
+              right: 20,
+              bottom: 40,
+              child: GestureDetector(
+                onTap: () {
+                  CreateProposalModal.show(
+                    context,
+                    userProfile: widget.userProfile,
+                    onCreated: () => setState(() {}),
                   );
                 },
-              ),
-            ),
-
-            // ===== FAB Bulat (+) Buat Pengajuan (Hanya untuk pengurus yang berhak) =====
-            if (_canCreateProposal)
-              Positioned(
-                right: 20,
-                bottom: 40,
-                child: GestureDetector(
-                  onTap: () {
-                    CreateProposalModal.show(
-                      context,
-                      userProfile: widget.userProfile,
-                      onCreated: () => setState(() {}),
-                    );
-                  },
-                  child: Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryBlue,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppTheme.primaryBlue.withValues(alpha: 0.35),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.add_rounded,
-                        color: Colors.white,
-                        size: 26,
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryBlue,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.primaryBlue.withValues(alpha: 0.35),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
                       ),
+                    ],
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 26,
                     ),
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -304,7 +323,6 @@ class _ProposalPageState extends State<ProposalPage> {
     required int disetujuiCount,
     required int revisiCount,
   }) {
-    // Label disederhanakan agar tidak overflow
     final labels = ['Semua', 'Menunggu', 'Setuju', 'Revisi'];
     final counts = [allCount, menungguCount, disetujuiCount, revisiCount];
 

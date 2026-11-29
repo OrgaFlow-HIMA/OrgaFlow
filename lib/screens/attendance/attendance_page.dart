@@ -33,30 +33,36 @@ class _AttendancePageState extends State<AttendancePage> {
   Widget build(BuildContext context) {
     final userId = _currentUserId;
 
-    // Gunakan Scaffold agar layout tidak overflow saat scroll / keyboard muncul
     return Scaffold(
       backgroundColor: AppTheme.background,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFDCE7FF),
-              Color(0xFFEDF2FF),
-              AppTheme.background,
-              Colors.white,
-            ],
-            stops: [0.0, 0.25, 0.65, 1.0],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 420,
+      body: Stack(
+        children: [
+          // ==========================================================
+          // 1. ALAS PUTIH STATIS DI PALING BAWAH (ANTI KEPOTONG)
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG
+          // ==========================================================
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 420,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [0.0, 0.25, 1.0],
+                ),
+              ),
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: _AttendanceSoftBackgroundPainter(),
@@ -64,140 +70,140 @@ class _AttendancePageState extends State<AttendancePage> {
                 ),
               ),
             ),
-            SafeArea(
-              bottom: false,
-              child: StreamBuilder<List<AttendanceRecord>>(
-                stream: _attendanceService.streamUserAttendance(userId),
-                builder: (context, attendanceSnap) {
-                  final userRecords = attendanceSnap.data ?? [];
-                  final recordByAgendaId = {
-                    for (final r in userRecords) r.agendaId: r,
-                  };
+          ),
 
-                  int hadir = 0, izin = 0, sakit = 0, alpha = 0;
-                  for (final r in userRecords) {
-                    switch (r.status) {
-                      case AttendanceStatus.hadir:
-                        hadir++;
-                        break;
-                      case AttendanceStatus.izin:
-                        izin++;
-                        break;
-                      case AttendanceStatus.sakit:
-                        sakit++;
-                        break;
-                      case AttendanceStatus.alpha:
-                        alpha++;
-                        break;
-                    }
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
+          SafeArea(
+            bottom: false,
+            child: StreamBuilder<List<AttendanceRecord>>(
+              stream: _attendanceService.streamUserAttendance(userId),
+              builder: (context, attendanceSnap) {
+                final userRecords = attendanceSnap.data ?? [];
+                final recordByAgendaId = {
+                  for (final r in userRecords) r.agendaId: r,
+                };
+
+                int hadir = 0, izin = 0, sakit = 0, alpha = 0;
+                for (final r in userRecords) {
+                  switch (r.status) {
+                    case AttendanceStatus.hadir:
+                      hadir++;
+                      break;
+                    case AttendanceStatus.izin:
+                      izin++;
+                      break;
+                    case AttendanceStatus.sakit:
+                      sakit++;
+                      break;
+                    case AttendanceStatus.alpha:
+                      alpha++;
+                      break;
                   }
+                }
 
-                  final totalSesi = hadir + izin + sakit + alpha;
-                  final persentaseHadir = totalSesi > 0
-                      ? ((hadir / totalSesi) * 100).round()
-                      : 0;
+                final totalSesi = hadir + izin + sakit + alpha;
+                final persentaseHadir = totalSesi > 0
+                    ? ((hadir / totalSesi) * 100).round()
+                    : 0;
 
-                  return StreamBuilder<List<Agenda>>(
-                    stream: _agendaService.watchAgendas(),
-                    builder: (context, agendaSnap) {
-                      final isLoading =
-                          agendaSnap.connectionState ==
-                              ConnectionState.waiting &&
-                          !agendaSnap.hasData;
+                return StreamBuilder<List<Agenda>>(
+                  stream: _agendaService.watchAgendas(),
+                  builder: (context, agendaSnap) {
+                    final isLoading =
+                        agendaSnap.connectionState == ConnectionState.waiting &&
+                        !agendaSnap.hasData;
 
-                      final allAgendas = agendaSnap.data ?? [];
-                      allAgendas.sort(
-                        (a, b) => b.tanggalWaktu.compareTo(a.tanggalWaktu),
-                      );
+                    final allAgendas = agendaSnap.data ?? [];
+                    allAgendas.sort(
+                      (a, b) => b.tanggalWaktu.compareTo(a.tanggalWaktu),
+                    );
 
-                      return RefreshIndicator(
-                        onRefresh: () async => await Future<void>.delayed(
-                          const Duration(milliseconds: 300),
+                    return RefreshIndicator(
+                      onRefresh: () async => await Future<void>.delayed(
+                        const Duration(milliseconds: 300),
+                      ),
+                      child: ListView(
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
                         ),
-                        child: ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: EdgeInsets.zero,
-                          children: [
-                            // Bagian atas
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                20,
-                                20,
-                                20,
-                                20,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildHeader(context),
-                                  const SizedBox(height: 20),
-                                  _buildStatCard(
-                                    hadir: hadir,
-                                    izin: izin,
-                                    sakit: sakit,
-                                    alpha: alpha,
-                                    persentase: persentaseHadir,
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Panel putih list agenda
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.fromLTRB(
-                                20,
-                                24,
-                                20,
-                                120,
-                              ),
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(28),
+                        padding: EdgeInsets.zero,
+                        children: [
+                          // Bagian atas
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildHeader(context),
+                                const SizedBox(height: 20),
+                                _buildStatCard(
+                                  hadir: hadir,
+                                  izin: izin,
+                                  sakit: sakit,
+                                  alpha: alpha,
+                                  persentase: persentaseHadir,
                                 ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildSectionHeader(allAgendas.length),
-                                  const SizedBox(height: 16),
-                                  if (isLoading)
-                                    _buildLoading()
-                                  else if (allAgendas.isEmpty)
-                                    _buildEmptyAgendaState()
-                                  else
-                                    ...allAgendas.map((agenda) {
-                                      final record =
-                                          recordByAgendaId[agenda.id];
-                                      final status =
-                                          record?.status ??
-                                          AttendanceStatus.alpha;
-                                      final hasBeenRecorded = record != null;
-                                      return Padding(
-                                        padding: const EdgeInsets.only(
-                                          bottom: 12,
-                                        ),
-                                        child: _buildAgendaAttendanceCard(
-                                          agenda: agenda,
-                                          status: status,
-                                          hasBeenRecorded: hasBeenRecorded,
-                                        ),
-                                      );
-                                    }),
-                                ],
+                              ],
+                            ),
+                          ),
+
+                          // Panel putih list agenda
+                          Container(
+                            width: double.infinity,
+                            constraints: BoxConstraints(
+                              minHeight:
+                                  MediaQuery.of(context).size.height *
+                                  0.7, // 70% dari tinggi layar
+                            ),
+                            padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(28),
                               ),
                             ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _buildSectionHeader(allAgendas.length),
+                                const SizedBox(height: 16),
+                                if (isLoading)
+                                  _buildLoading()
+                                else if (allAgendas.isEmpty)
+                                  _buildEmptyAgendaState()
+                                else
+                                  ...allAgendas.map((agenda) {
+                                    final record = recordByAgendaId[agenda.id];
+                                    final status =
+                                        record?.status ??
+                                        AttendanceStatus.alpha;
+                                    final hasBeenRecorded = record != null;
+                                    return Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 12,
+                                      ),
+                                      child: _buildAgendaAttendanceCard(
+                                        agenda: agenda,
+                                        status: status,
+                                        hasBeenRecorded: hasBeenRecorded,
+                                      ),
+                                    );
+                                  }),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -325,7 +331,7 @@ class _AttendancePageState extends State<AttendancePage> {
                   ],
                 ),
               ),
-              const SizedBox(width: 8), // Tambahkan jarak agar chip tidak mepet
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
@@ -551,8 +557,7 @@ class _AttendancePageState extends State<AttendancePage> {
         ],
       ),
       child: Row(
-        crossAxisAlignment:
-            CrossAxisAlignment.center, // Ubah dari start ke center
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             width: 40,
@@ -567,8 +572,7 @@ class _AttendancePageState extends State<AttendancePage> {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize:
-                  MainAxisSize.min, // Penting: agar tidak memaksa tinggi
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   agenda.judul,
@@ -619,7 +623,7 @@ class _AttendancePageState extends State<AttendancePage> {
                 fontWeight: FontWeight.w700,
                 color: badgeText,
               ),
-              maxLines: 1, // Pastikan tidak wrap ke bawah
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),

@@ -343,7 +343,9 @@ class UserService {
     }
 
     try {
-      final docRef = _firestore.collection(AppConstants.usersCollection).doc(cleanUid);
+      final docRef = _firestore
+          .collection(AppConstants.usersCollection)
+          .doc(cleanUid);
       final now = DateTime.now();
 
       final updateData = <String, dynamic>{
@@ -356,18 +358,56 @@ class UserService {
       await docRef.update(updateData);
 
       // Ambil profil terbaru
-      final updatedSnapshot = await docRef.get(const GetOptions(source: Source.server));
+      final updatedSnapshot = await docRef.get(
+        const GetOptions(source: Source.server),
+      );
       if (updatedSnapshot.exists && updatedSnapshot.data() != null) {
         return UserProfile.fromMap(updatedSnapshot.data()!, updatedSnapshot.id);
       }
 
       throw Exception('Gagal memuat profil setelah diperbarui.');
     } on FirebaseException catch (e) {
-      debugPrint('[OrgaFlow UserService ERROR] Gagal update profil: ${e.code} - ${e.message}');
+      debugPrint(
+        '[OrgaFlow UserService ERROR] Gagal update profil: ${e.code} - ${e.message}',
+      );
       throw Exception('Gagal memperbarui profil: ${e.message ?? e.code}');
     } catch (e) {
-      debugPrint('[OrgaFlow UserService ERROR] General update profil error: $e');
+      debugPrint(
+        '[OrgaFlow UserService ERROR] General update profil error: $e',
+      );
       throw Exception('Terjadi kesalahan saat menyimpan profil: $e');
+    }
+  }
+
+  /// Memperbarui URL foto profil pengguna di Firestore.
+  /// Dipanggil setelah upload berhasil ke Cloudinary.
+  Future<UserProfile> updateFotoUrl({
+    required String uid,
+    required String fotoUrl,
+  }) async {
+    try {
+      final docRef = _firestore
+          .collection(AppConstants.usersCollection)
+          .doc(uid.trim());
+
+      await docRef.update({
+        'foto_url': fotoUrl.trim(),
+        'updated_at': Timestamp.fromDate(DateTime.now()),
+      });
+
+      final snap = await docRef.get(const GetOptions(source: Source.server));
+      if (snap.exists && snap.data() != null) {
+        return UserProfile.fromMap(snap.data()!, snap.id);
+      }
+      throw Exception('Gagal memuat profil setelah foto diperbarui.');
+    } on FirebaseException catch (e) {
+      debugPrint(
+        '[OrgaFlow UserService ERROR] Gagal update foto: ${e.code} - ${e.message}',
+      );
+      throw Exception('Gagal memperbarui foto profil: ${e.message ?? e.code}');
+    } catch (e) {
+      debugPrint('[OrgaFlow UserService ERROR] $e');
+      throw Exception('Terjadi kesalahan saat menyimpan foto: $e');
     }
   }
 

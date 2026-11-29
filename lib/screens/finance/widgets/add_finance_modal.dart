@@ -84,7 +84,7 @@ class _AddFinanceModalState extends State<AddFinanceModal> {
       hintStyle: _hintStyle,
       prefixText: prefixText,
       prefixStyle: const TextStyle(
-        fontSize: 13,
+        fontSize: 12,
         fontWeight: FontWeight.w700,
         color: AppTheme.textPrimary,
       ),
@@ -99,8 +99,8 @@ class _AddFinanceModalState extends State<AddFinanceModal> {
       contentPadding: const EdgeInsets.only(
         left: 0, // Teks menempel ke batas kanan ikon
         right: 16,
-        top: 16,
-        bottom: 16,
+        top: 12,
+        bottom: 12,
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -452,7 +452,7 @@ class _AddFinanceModalState extends State<AddFinanceModal> {
           decoration: _inputDecoration(hint: 'Pilih kategori').copyWith(
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: 4,
+              vertical: 1,
             ),
           ),
           items: const [
@@ -732,64 +732,66 @@ class _AddFinanceModalState extends State<AddFinanceModal> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: mediaQuery.viewInsets.bottom),
-      child: SafeArea(
-        top: false,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: mediaQuery.size.height * 0.9),
-          child: Container(
-            decoration: const BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: mediaQuery.size.height * 0.92),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              20 + mediaQuery.padding.bottom,
             ),
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-              child: Form(
-                key: _formKey,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Grabber
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+            child: Form(
+              key: _formKey,
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Grabber
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  _buildHeader(),
+                  const SizedBox(height: 20),
+
+                  _buildEntryType(),
+
+                  if (!_isTagihanAnggota) ...[
+                    const SizedBox(height: 16),
+                    _buildTransactionType(),
                     const SizedBox(height: 14),
-
-                    _buildHeader(),
-                    const SizedBox(height: 20),
-
-                    _buildEntryType(),
-
-                    if (!_isTagihanAnggota) ...[
-                      const SizedBox(height: 16),
-                      _buildTransactionType(),
-                      const SizedBox(height: 14),
-                      _buildCategoryField(),
-                    ],
-
-                    const SizedBox(height: 20),
-                    _buildBasicInformation(),
-
-                    if (_isTagihanAnggota) ...[
-                      const SizedBox(height: 20),
-                      const Divider(height: 1, color: AppTheme.borderLight),
-                      const SizedBox(height: 18),
-                      _buildPaymentInformation(),
-                    ],
-
-                    const SizedBox(height: 24),
-                    _buildSubmitButton(),
+                    _buildCategoryField(),
                   ],
-                ),
+
+                  const SizedBox(height: 20),
+                  _buildBasicInformation(),
+
+                  if (_isTagihanAnggota) ...[
+                    const SizedBox(height: 20),
+                    const Divider(height: 1, color: AppTheme.borderLight),
+                    const SizedBox(height: 18),
+                    _buildPaymentInformation(),
+                  ],
+
+                  const SizedBox(height: 24),
+                  _buildSubmitButton(),
+                ],
               ),
             ),
           ),

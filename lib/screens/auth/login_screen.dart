@@ -702,6 +702,29 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
+
+              // DECORATIVE LOGO
+              Positioned(
+                top: 110,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Opacity(
+                    opacity: 0.70,
+                    child: ColorFiltered(
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
+                      child: Image.asset(
+                        'assets/images/logo-ogf.png',
+                        width: 200,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -715,28 +738,22 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildBackButton() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: GestureDetector(
-        onTap: () {
-          if (widget.onBack != null) {
-            widget.onBack!();
-          } else if (Navigator.of(context).canPop()) {
-            Navigator.of(context).pop();
-          }
-        },
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.chevron_left, color: Colors.white, size: 26),
-            Text(
-              'Kembali',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.white,
-              ),
+      padding: const EdgeInsets.only(left: 20, top: 16),
+      child: Material(
+        color: Colors.white.withOpacity(0.85),
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: widget.onBack,
+          customBorder: const CircleBorder(),
+          child: const SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(
+              Icons.chevron_left,
+              size: 28,
+              color: AppTheme.primaryBlue,
             ),
-          ],
+          ),
         ),
       ),
     );

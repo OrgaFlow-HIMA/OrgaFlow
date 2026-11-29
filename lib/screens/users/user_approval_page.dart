@@ -128,7 +128,9 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                 decoration: const BoxDecoration(
                   color: AppTheme.surface,
                   borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  border: Border(bottom: BorderSide(color: AppTheme.borderLight)),
+                  border: Border(
+                    bottom: BorderSide(color: AppTheme.borderLight),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -139,7 +141,9 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
-                        isPdf ? Icons.picture_as_pdf_rounded : Icons.image_rounded,
+                        isPdf
+                            ? Icons.picture_as_pdf_rounded
+                            : Icons.image_rounded,
                         color: AppTheme.primaryBlue,
                         size: 20,
                       ),
@@ -170,17 +174,25 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                         ],
                       ),
                     ),
-                    // Tombol Unduh / Share Cepat dari Header Preview
                     IconButton(
                       tooltip: 'Unduh / Simpan',
-                      icon: const Icon(Icons.download_rounded, color: AppTheme.primaryBlue),
+                      icon: const Icon(
+                        Icons.download_rounded,
+                        color: AppTheme.primaryBlue,
+                      ),
                       onPressed: () {
-                        _openOrDownloadDocument(cleanUrl, candidateName: candidateName);
+                        _openOrDownloadDocument(
+                          cleanUrl,
+                          candidateName: candidateName,
+                        );
                       },
                     ),
                     IconButton(
                       tooltip: 'Tutup',
-                      icon: const Icon(Icons.close_rounded, color: AppTheme.textSecondary),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: AppTheme.textSecondary,
+                      ),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
@@ -190,15 +202,22 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
               // Isi Preview
               Expanded(
                 child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(20),
+                  ),
                   child: isPdf
                       ? PdfPreview(
                           build: (format) async {
-                            final response = await http.get(Uri.parse(cleanUrl));
-                            if (response.statusCode >= 200 && response.statusCode < 300) {
+                            final response = await http.get(
+                              Uri.parse(cleanUrl),
+                            );
+                            if (response.statusCode >= 200 &&
+                                response.statusCode < 300) {
                               return response.bodyBytes;
                             }
-                            throw Exception('Gagal memuat berkas PDF: ${response.statusCode}');
+                            throw Exception(
+                              'Gagal memuat berkas PDF: ${response.statusCode}',
+                            );
                           },
                           canChangeOrientation: false,
                           canChangePageFormat: false,
@@ -228,8 +247,11 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.error_outline_rounded,
-                                      color: AppTheme.error, size: 40),
+                                  const Icon(
+                                    Icons.error_outline_rounded,
+                                    color: AppTheme.error,
+                                    size: 40,
+                                  ),
                                   const SizedBox(height: 10),
                                   const Text(
                                     'Gagal menampilkan pratinjau dokumen',
@@ -257,7 +279,10 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                                       cleanUrl,
                                       candidateName: candidateName,
                                     ),
-                                    icon: const Icon(Icons.download_rounded, size: 16),
+                                    icon: const Icon(
+                                      Icons.download_rounded,
+                                      size: 16,
+                                    ),
                                     label: const Text('Buka / Unduh Dokumen'),
                                     style: FilledButton.styleFrom(
                                       backgroundColor: AppTheme.primaryBlue,
@@ -277,38 +302,51 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                             child: Image.network(
                               cleanUrl,
                               fit: BoxFit.contain,
-                              loadingBuilder: (context, child, loadingProgress) {
-                                if (loadingProgress == null) return child;
-                                return const Center(
-                                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                                );
-                              },
-                              errorBuilder: (context, error, stackTrace) => Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(20),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.broken_image_rounded,
-                                          color: AppTheme.error, size: 40),
-                                      const SizedBox(height: 8),
-                                      const Text(
-                                        'Gagal memuat gambar',
-                                        style: TextStyle(fontWeight: FontWeight.w600),
+                              loadingBuilder:
+                                  (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return const Center(
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
                                       ),
-                                      const SizedBox(height: 12),
-                                      FilledButton.icon(
-                                        onPressed: () => _openOrDownloadDocument(
-                                          cleanUrl,
-                                          candidateName: candidateName,
-                                        ),
-                                        icon: const Icon(Icons.download_rounded, size: 16),
-                                        label: const Text('Unduh Berkas'),
+                                    );
+                                  },
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(20),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(
+                                            Icons.broken_image_rounded,
+                                            color: AppTheme.error,
+                                            size: 40,
+                                          ),
+                                          const SizedBox(height: 8),
+                                          const Text(
+                                            'Gagal memuat gambar',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 12),
+                                          FilledButton.icon(
+                                            onPressed: () =>
+                                                _openOrDownloadDocument(
+                                                  cleanUrl,
+                                                  candidateName: candidateName,
+                                                ),
+                                            icon: const Icon(
+                                              Icons.download_rounded,
+                                              size: 16,
+                                            ),
+                                            label: const Text('Unduh Berkas'),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                              ),
                             ),
                           ),
                         ),
@@ -321,7 +359,10 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
     );
   }
 
-  Future<void> _openOrDownloadDocument(String url, {String? candidateName}) async {
+  Future<void> _openOrDownloadDocument(
+    String url, {
+    String? candidateName,
+  }) async {
     final cleanUrl = url.trim();
     if (cleanUrl.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -333,7 +374,8 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
       return;
     }
 
-    final isCloudinaryOrDirect = cleanUrl.contains('cloudinary.com') ||
+    final isCloudinaryOrDirect =
+        cleanUrl.contains('cloudinary.com') ||
         cleanUrl.toLowerCase().endsWith('.pdf') ||
         cleanUrl.toLowerCase().endsWith('.jpg') ||
         cleanUrl.toLowerCase().endsWith('.png') ||
@@ -365,18 +407,16 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
         final response = await http.get(Uri.parse(cleanUrl));
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final bytes = response.bodyBytes;
-          final sanitizedName = (candidateName ?? 'surat_tugas')
-              .replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '_');
+          final sanitizedName = (candidateName ?? 'surat_tugas').replaceAll(
+            RegExp(r'[^a-zA-Z0-9_\-]'),
+            '_',
+          );
           final isPdf = cleanUrl.toLowerCase().endsWith('.pdf');
           final filename = isPdf
               ? 'Surat_Tugas_$sanitizedName.pdf'
               : 'Surat_Tugas_$sanitizedName.png';
 
-          // Membuka sheet preview/unduh/simpan/cetak langsung di HP
-          await Printing.sharePdf(
-            bytes: bytes,
-            filename: filename,
-          );
+          await Printing.sharePdf(bytes: bytes, filename: filename);
 
           if (mounted) {
             ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -391,7 +431,6 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
         }
       }
 
-      // Fallback jika berupa link Google Drive atau eksternal lainnya
       final uri = Uri.tryParse(cleanUrl);
       if (uri != null) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -511,14 +550,18 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
               Navigator.pop(ctx);
               try {
                 if (isApprove) {
-                  debugPrint('[OrgaFlow UserApproval] Menekan Setujui untuk UID: ${user.uid} (${user.nama})');
+                  debugPrint(
+                    '[OrgaFlow UserApproval] Menekan Setujui untuk UID: ${user.uid} (${user.nama})',
+                  );
                   await _userService.approveRegistration(
                     user.uid,
                     catatan: noteController.text.trim().isNotEmpty
                         ? noteController.text.trim()
                         : null,
                   );
-                  debugPrint('[OrgaFlow UserApproval] Selesai memanggil approveRegistration');
+                  debugPrint(
+                    '[OrgaFlow UserApproval] Selesai memanggil approveRegistration',
+                  );
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -528,12 +571,16 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                     );
                   }
                 } else {
-                  debugPrint('[OrgaFlow UserApproval] Menekan Tolak untuk UID: ${user.uid} (${user.nama})');
+                  debugPrint(
+                    '[OrgaFlow UserApproval] Menekan Tolak untuk UID: ${user.uid} (${user.nama})',
+                  );
                   await _userService.rejectRegistration(
                     user.uid,
                     alasan: noteController.text.trim(),
                   );
-                  debugPrint('[OrgaFlow UserApproval] Selesai memanggil rejectRegistration');
+                  debugPrint(
+                    '[OrgaFlow UserApproval] Selesai memanggil rejectRegistration',
+                  );
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -544,7 +591,9 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                   }
                 }
               } catch (e, stack) {
-                debugPrint('[OrgaFlow UserApproval ERROR] Gagal setujui/tolak akun: $e\n$stack');
+                debugPrint(
+                  '[OrgaFlow UserApproval ERROR] Gagal setujui/tolak akun: $e\n$stack',
+                );
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -578,34 +627,48 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFDCE7FF),
-            Color(0xFFEDF2FF),
-            AppTheme.background,
-            Colors.white,
-          ],
-          stops: [0.0, 0.25, 0.65, 1.0],
-        ),
-      ),
-      child: Stack(
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: Stack(
         children: [
+          // ==========================================================
+          // 1. ALAS PUTIH STATIS DI PALING BAWAH (ANTI KEPOTONG)
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG
+          // ==========================================================
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: 420,
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _UserApprovalSoftBackgroundPainter(),
-                size: Size.infinite,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [0.0, 0.25, 1.0],
+                ),
+              ),
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _UserApprovalSoftBackgroundPainter(),
+                  size: Size.infinite,
+                ),
               ),
             ),
           ),
+
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
           SafeArea(
             bottom: false,
             child: StreamBuilder<List<UserProfile>>(
@@ -630,7 +693,9 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                         const Duration(milliseconds: 300),
                       ),
                       child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
+                        physics: const BouncingScrollPhysics(
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
                         padding: EdgeInsets.zero,
                         children: [
                           Padding(
@@ -649,6 +714,11 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                           ),
                           Container(
                             width: double.infinity,
+                            constraints: BoxConstraints(
+                              minHeight:
+                                  MediaQuery.of(context).size.height *
+                                  0.7, // 70% dari tinggi layar
+                            ),
                             padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
                             decoration: const BoxDecoration(
                               color: Colors.white,
@@ -658,6 +728,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 _buildSectionHeader(
                                   totalPending: pendingList.length,
@@ -1114,7 +1185,9 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
-                  isPdf ? Icons.picture_as_pdf_rounded : Icons.file_present_rounded,
+                  isPdf
+                      ? Icons.picture_as_pdf_rounded
+                      : Icons.file_present_rounded,
                   color: Colors.white,
                   size: 18,
                 ),
@@ -1134,7 +1207,9 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      hasDoc ? 'Berkas lampiran siap diunduh' : 'Tidak ada berkas terlampir',
+                      hasDoc
+                          ? 'Berkas lampiran siap diunduh'
+                          : 'Tidak ada berkas terlampir',
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppTheme.textSecondary,
@@ -1188,9 +1263,9 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                       onPressed: _isDownloadingDoc
                           ? null
                           : () => _openOrDownloadDocument(
-                                user.suratTugasUrl!,
-                                candidateName: user.nama,
-                              ),
+                              user.suratTugasUrl!,
+                              candidateName: user.nama,
+                            ),
                       icon: _isDownloadingDoc
                           ? const SizedBox(
                               width: 14,

@@ -51,6 +51,7 @@ class DashboardHomeView extends StatefulWidget {
   final VoidCallback? onNavigateToAgenda;
   final VoidCallback? onNavigateToFinance;
   final VoidCallback? onNavigateToAdministration;
+  final VoidCallback? onNavigateToUserApproval;
 
   const DashboardHomeView({
     super.key,
@@ -63,6 +64,7 @@ class DashboardHomeView extends StatefulWidget {
     this.onNavigateToAgenda,
     this.onNavigateToFinance,
     this.onNavigateToAdministration,
+    this.onNavigateToUserApproval,
   });
 
   @override
@@ -156,39 +158,56 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
 
     final agendaStream = _agendaService.watchAgendas();
 
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFDCE7FF),
-            Color(0xFFEDF2FF),
-            AppTheme.background,
-            Colors.white,
-          ],
-          stops: [0.0, 0.25, 0.65, 1.0],
-        ),
-      ),
-      child: Stack(
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: Stack(
         children: [
-          // Abstract flowing wave background
+          // ==========================================================
+          // 1. LAPISAN PALING BAWAH: KOTAK PUTIH STATIS (TAMBALAN)
+          // Ini akan menutupi celah saat scroll bounce terjadi
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG (DI ATAS PUTIH, DI BAWAH SCROLL)
+          // ==========================================================
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: 550,
-            child: CustomPaint(
-              painter: DashboardBackgroundPainter(),
-              size: Size.infinite,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [
+                    0.0,
+                    0.25,
+                    1.0,
+                  ], // Kita hapus warna putih di gradient ini
+                ),
+              ),
+              child: CustomPaint(
+                painter: DashboardBackgroundPainter(),
+                size: Size.infinite,
+              ),
             ),
           ),
 
-          // Konten dashboard
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
           SafeArea(
             bottom: false,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(top: 16, bottom: 120),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.only(top: 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -428,202 +447,218 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
                   // PANEL PUTIH: LAYANAN SAMPAI AGENDA
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(20, 28, 20, 30),
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(30),
                       ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Layanan',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        _buildCategories(),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(30),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 28, 20, 120),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize:
+                              MainAxisSize.min, // Agar tidak error overflow
+                          children: [
+                            const Text(
+                              'Layanan',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            _buildCategories(),
 
-                        const SizedBox(height: 40),
+                            const SizedBox(height: 40),
 
-                        // BAGIAN TUGAS / APPROVAL / MONITORING SESUAI ROLE
-                        if (isDekan || isKetua)
-                          StreamBuilder<List<Proposal>>(
-                            stream: _proposalService.watchAllProposals(),
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState ==
-                                      ConnectionState.waiting &&
-                                  !snapshot.hasData) {
-                                return _buildLoading();
-                              }
+                            // BAGIAN TUGAS / APPROVAL / MONITORING SESUAI ROLE
+                            if (isDekan || isKetua)
+                              StreamBuilder<List<Proposal>>(
+                                stream: _proposalService.watchAllProposals(),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState ==
+                                          ConnectionState.waiting &&
+                                      !snapshot.hasData) {
+                                    return _buildLoading();
+                                  }
 
-                              final all = snapshot.data ?? [];
-                              final pending = all
-                                  .where(
-                                    (p) => p.status == ProposalStatus.menunggu,
-                                  )
-                                  .toList();
+                                  final all = snapshot.data ?? [];
+                                  final pending = all
+                                      .where(
+                                        (p) =>
+                                            p.status == ProposalStatus.menunggu,
+                                      )
+                                      .toList();
 
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildSectionHeader(
-                                    'Persetujuan Terbaru',
-                                    actionLabel: 'Lihat Semua',
-                                    onAction:
-                                        widget.onNavigateToApproval ??
-                                        () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) => ApprovalPage(
-                                                userProfile: widget.profile,
-                                                role: widget.profile.role,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                  ),
-                                  const SizedBox(height: 14),
-                                  if (pending.isEmpty)
-                                    _buildEmptyApprovalCard()
-                                  else
-                                    ...pending
-                                        .take(3)
-                                        .map(_buildDashboardProposalCard),
-                                ],
-                              );
-                            },
-                          )
-                        else if (isWakilKetua)
-                          StreamBuilder<List<DivisionPerformance>>(
-                            stream: _monitoringService
-                                .watchAllDivisionsPerformance(),
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState ==
-                                      ConnectionState.waiting &&
-                                  !snapshot.hasData) {
-                                return _buildLoading();
-                              }
-
-                              final divisions = snapshot.data ?? [];
-
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildSectionHeader(
-                                    'Monitoring Divisi',
-                                    actionLabel: 'Lihat Semua',
-                                    onAction:
-                                        widget.onNavigateToMonitoring ??
-                                        () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  DivisionMonitoringPage(
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _buildSectionHeader(
+                                        'Persetujuan Terbaru',
+                                        actionLabel: 'Lihat Semua',
+                                        onAction:
+                                            widget.onNavigateToApproval ??
+                                            () {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (_) => ApprovalPage(
                                                     userProfile: widget.profile,
                                                     role: widget.profile.role,
                                                   ),
-                                            ),
-                                          );
-                                        },
-                                  ),
-                                  const SizedBox(height: 14),
-                                  if (divisions.isEmpty)
-                                    _buildEmptyTaskCard()
-                                  else
-                                    ...divisions
-                                        .take(3)
-                                        .map(_buildDashboardMonitoringCard),
-                                ],
-                              );
-                            },
-                          )
-                        else
-                          StreamBuilder<List<Task>>(
-                            stream: tasksStream,
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState ==
-                                      ConnectionState.waiting &&
-                                  !snapshot.hasData) {
-                                return _buildLoading();
-                              }
+                                                ),
+                                              );
+                                            },
+                                      ),
+                                      const SizedBox(height: 14),
+                                      if (pending.isEmpty)
+                                        _buildEmptyApprovalCard()
+                                      else
+                                        ...pending
+                                            .take(3)
+                                            .map(_buildDashboardProposalCard),
+                                    ],
+                                  );
+                                },
+                              )
+                            else if (isWakilKetua)
+                              StreamBuilder<List<DivisionPerformance>>(
+                                stream: _monitoringService
+                                    .watchAllDivisionsPerformance(),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState ==
+                                          ConnectionState.waiting &&
+                                      !snapshot.hasData) {
+                                    return _buildLoading();
+                                  }
 
-                              final allTasks = snapshot.data ?? [];
-                              final pendingTasks = allTasks
-                                  .where((task) => !task.isDone)
-                                  .toList();
+                                  final divisions = snapshot.data ?? [];
 
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildSectionHeader(
-                                    captions.taskSectionTitle,
-                                    actionLabel:
-                                        widget.onNavigateToTasks != null
-                                        ? 'Lihat Semua'
-                                        : null,
-                                    onAction: widget.onNavigateToTasks,
-                                  ),
-                                  const SizedBox(height: 14),
-                                  if (pendingTasks.isEmpty)
-                                    _buildEmptyTaskCard()
-                                  else
-                                    ...pendingTasks
-                                        .take(3)
-                                        .map(_buildDashboardTaskCard),
-                                ],
-                              );
-                            },
-                          ),
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _buildSectionHeader(
+                                        'Monitoring Divisi',
+                                        actionLabel: 'Lihat Semua',
+                                        onAction:
+                                            widget.onNavigateToMonitoring ??
+                                            () {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      DivisionMonitoringPage(
+                                                        userProfile:
+                                                            widget.profile,
+                                                        role:
+                                                            widget.profile.role,
+                                                      ),
+                                                ),
+                                              );
+                                            },
+                                      ),
+                                      const SizedBox(height: 14),
+                                      if (divisions.isEmpty)
+                                        _buildEmptyTaskCard()
+                                      else
+                                        ...divisions
+                                            .take(3)
+                                            .map(_buildDashboardMonitoringCard),
+                                    ],
+                                  );
+                                },
+                              )
+                            else
+                              StreamBuilder<List<Task>>(
+                                stream: tasksStream,
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState ==
+                                          ConnectionState.waiting &&
+                                      !snapshot.hasData) {
+                                    return _buildLoading();
+                                  }
 
-                        const SizedBox(height: 28),
+                                  final allTasks = snapshot.data ?? [];
+                                  final pendingTasks = allTasks
+                                      .where((task) => !task.isDone)
+                                      .toList();
 
-                        // Agenda berikutnya dari Firestore
-                        StreamBuilder<List<Agenda>>(
-                          stream: agendaStream,
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState ==
-                                    ConnectionState.waiting &&
-                                !snapshot.hasData) {
-                              return _buildLoading();
-                            }
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _buildSectionHeader(
+                                        captions.taskSectionTitle,
+                                        actionLabel:
+                                            widget.onNavigateToTasks != null
+                                            ? 'Lihat Semua'
+                                            : null,
+                                        onAction: widget.onNavigateToTasks,
+                                      ),
+                                      const SizedBox(height: 14),
+                                      if (pendingTasks.isEmpty)
+                                        _buildEmptyTaskCard()
+                                      else
+                                        ...pendingTasks
+                                            .take(3)
+                                            .map(_buildDashboardTaskCard),
+                                    ],
+                                  );
+                                },
+                              ),
 
-                            final agendas = snapshot.data ?? [];
-                            final upcomingAgendas = agendas
-                                .where((agenda) => !agenda.isPast)
-                                .toList();
+                            const SizedBox(height: 28),
 
-                            final nextAgenda = upcomingAgendas.isNotEmpty
-                                ? upcomingAgendas.first
-                                : null;
+                            // Agenda berikutnya dari Firestore
+                            StreamBuilder<List<Agenda>>(
+                              stream: agendaStream,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState ==
+                                        ConnectionState.waiting &&
+                                    !snapshot.hasData) {
+                                  return _buildLoading();
+                                }
 
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildSectionHeader(
-                                  'Agenda Berikutnya',
-                                  actionLabel: widget.onNavigateToAgenda != null
-                                      ? 'Lihat Semua'
-                                      : null,
-                                  onAction: widget.onNavigateToAgenda,
-                                ),
-                                const SizedBox(height: 14),
-                                if (nextAgenda == null)
-                                  _buildEmptyAgendaCard()
-                                else
-                                  _buildUpcomingAgendaCard(nextAgenda),
-                              ],
-                            );
-                          },
+                                final agendas = snapshot.data ?? [];
+                                final upcomingAgendas = agendas
+                                    .where((agenda) => !agenda.isPast)
+                                    .toList();
+
+                                final nextAgenda = upcomingAgendas.isNotEmpty
+                                    ? upcomingAgendas.first
+                                    : null;
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    _buildSectionHeader(
+                                      'Agenda Berikutnya',
+                                      actionLabel:
+                                          widget.onNavigateToAgenda != null
+                                          ? 'Lihat Semua'
+                                          : null,
+                                      onAction: widget.onNavigateToAgenda,
+                                    ),
+                                    const SizedBox(height: 14),
+                                    if (nextAgenda == null)
+                                      _buildEmptyAgendaCard()
+                                    else
+                                      _buildUpcomingAgendaCard(nextAgenda),
+                                  ],
+                                );
+                              },
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ],
@@ -776,7 +811,7 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${_getGreeting()}, ${widget.profile.nama}',
+            '${_getGreeting()}, ${widget.profile.nama.trim().split(RegExp(r'\s+')).first}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
@@ -1103,30 +1138,22 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
     }
 
     void openUserApproval() {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const UserApprovalPage()),
-      );
+      if (widget.onNavigateToUserApproval != null) {
+        widget.onNavigateToUserApproval!();
+      } else {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const UserApprovalPage()),
+        );
+      }
     }
 
     // Bangun minimal 5 item layanan sesuai peran resmi
     final categories = <_CategoryItem>[];
 
-    if (isKetua) {
-      // KETUA (5 Item): Persetujuan, Monitoring, Agenda, Keuangan, Pengumuman
+    if (isDekan) {
+      // Dekan (4 Item): Agenda, Keuangan, Persetujuan, Pengumuman
       categories.addAll([
-        _CategoryItem(
-          title: 'Persetujuan',
-          icon: Icons.approval_outlined,
-          color: AppTheme.lightBlue,
-          onTap: openApproval,
-        ),
-        _CategoryItem(
-          title: 'Monitoring',
-          icon: Icons.analytics_outlined,
-          color: AppTheme.lightBlue,
-          onTap: openMonitoring,
-        ),
         _CategoryItem(
           title: 'Agenda',
           icon: Icons.event_available_outlined,
@@ -1140,6 +1167,40 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
           onTap: openFinance,
         ),
         _CategoryItem(
+          title: 'Persetujuan',
+          icon: Icons.approval_outlined,
+          color: AppTheme.lightBlue,
+          onTap: openApproval,
+        ),
+        _CategoryItem(
+          title: 'Pengumuman',
+          icon: Icons.campaign_outlined,
+          color: AppTheme.lightBlue,
+          onTap: openAnnouncement,
+        ),
+      ]);
+    } else if (isKetua) {
+      // KETUA (5 Item): Agenda, Keuangan, Persetujuan, Pengumuman
+      categories.addAll([
+        _CategoryItem(
+          title: 'Agenda',
+          icon: Icons.event_available_outlined,
+          color: AppTheme.lightBlue,
+          onTap: openAgenda,
+        ),
+        _CategoryItem(
+          title: 'Keuangan',
+          icon: Icons.account_balance_wallet_outlined,
+          color: AppTheme.lightBlue,
+          onTap: openFinance,
+        ),
+        _CategoryItem(
+          title: 'Persetujuan',
+          icon: Icons.approval_outlined,
+          color: AppTheme.lightBlue,
+          onTap: openApproval,
+        ),
+        _CategoryItem(
           title: 'Pengumuman',
           icon: Icons.campaign_outlined,
           color: AppTheme.lightBlue,
@@ -1147,7 +1208,7 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
         ),
       ]);
     } else if (isWakilKetua) {
-      // WAKIL KETUA (5 Item): Monitoring, Pengajuan, Agenda, Presensi, Pengumuman
+      // WAKIL KETUA (5 Item): Monitoring, Agenda, Pengajuan, Presensi, Pengumuman
       categories.addAll([
         _CategoryItem(
           title: 'Monitoring',
@@ -1156,16 +1217,16 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
           onTap: openMonitoring,
         ),
         _CategoryItem(
-          title: 'Pengajuan',
-          icon: Icons.note_add_outlined,
-          color: AppTheme.lightBlue,
-          onTap: openProposal,
-        ),
-        _CategoryItem(
           title: 'Agenda',
           icon: Icons.event_available_outlined,
           color: AppTheme.lightBlue,
           onTap: openAgenda,
+        ),
+        _CategoryItem(
+          title: 'Pengajuan',
+          icon: Icons.note_add_outlined,
+          color: AppTheme.lightBlue,
+          onTap: openProposal,
         ),
         _CategoryItem(
           title: 'Presensi',
@@ -1215,8 +1276,14 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
         ),
       ]);
     } else if (isBendahara) {
-      // BENDAHARA (5 Item): Keuangan, Pengajuan, Tugas, Presensi, Pengumuman
+      // BENDAHARA (5 Item): Tugas, Keuangan, Pengajuan, Presensi, Pengumuman
       categories.addAll([
+        _CategoryItem(
+          title: 'Tugas',
+          icon: Icons.assignment_outlined,
+          color: AppTheme.lightBlue,
+          onTap: openTasks,
+        ),
         _CategoryItem(
           title: 'Keuangan',
           icon: Icons.account_balance_wallet_outlined,
@@ -1228,12 +1295,6 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
           icon: Icons.note_add_outlined,
           color: AppTheme.lightBlue,
           onTap: openProposal,
-        ),
-        _CategoryItem(
-          title: 'Tugas',
-          icon: Icons.assignment_outlined,
-          color: AppTheme.lightBlue,
-          onTap: openTasks,
         ),
         _CategoryItem(
           title: 'Presensi',
@@ -1258,16 +1319,16 @@ class _DashboardHomeViewState extends State<DashboardHomeView> {
           onTap: openTasks,
         ),
         _CategoryItem(
-          title: 'Pengajuan',
-          icon: Icons.note_add_outlined,
-          color: AppTheme.lightBlue,
-          onTap: openProposal,
-        ),
-        _CategoryItem(
           title: 'Agenda',
           icon: Icons.event_available_outlined,
           color: AppTheme.lightBlue,
           onTap: openAgenda,
+        ),
+        _CategoryItem(
+          title: 'Pengajuan',
+          icon: Icons.note_add_outlined,
+          color: AppTheme.lightBlue,
+          onTap: openProposal,
         ),
         _CategoryItem(
           title: 'Presensi',

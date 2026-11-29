@@ -1,10 +1,13 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/division_helper.dart';
 import '../../models/user_profile.dart';
 import '../../services/auth_service.dart';
+import '../../services/cloudinary_service.dart';
 import '../../services/division_service.dart';
+import '../../services/user_service.dart';
 import '../../widgets/confirmation_dialog.dart';
 import '../auth/change_password_screen.dart';
 import 'widgets/edit_profile_modal.dart';
@@ -27,6 +30,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   late UserProfile _currentProfile;
+  bool _isUploadingPhoto = false;
 
   @override
   void initState() {
@@ -39,6 +43,89 @@ class _ProfilePageState extends State<ProfilePage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.profile != widget.profile) {
       _currentProfile = widget.profile;
+    }
+  }
+
+  /// Pilih foto dari galeri/kamera, upload ke Cloudinary, simpan URL ke Firestore.
+  Future<void> _handlePickAndUploadPhoto(BuildContext context) async {
+    // 1. Pilih gambar via file_picker
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      allowMultiple: false,
+      withData: true, // Pastikan bytes tersedia (Android/iOS/Web)
+    );
+
+    if (result == null || result.files.isEmpty) return;
+    final file = result.files.first;
+
+    if (file.bytes == null || file.bytes!.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gagal membaca file foto. Coba lagi.'),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+      return;
+    }
+
+    // 2. Validasi ukuran (maks 5 MB)
+    const maxSizeBytes = 5 * 1024 * 1024;
+    if (file.bytes!.length > maxSizeBytes) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Ukuran foto maksimal 5 MB.'),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+      }
+      return;
+    }
+
+    setState(() => _isUploadingPhoto = true);
+
+    try {
+      // 3. Upload ke Cloudinary
+      final cloudinary = CloudinaryService();
+      final ext = (file.extension ?? 'jpg').toLowerCase();
+      final fileName = 'avatar_${_currentProfile.uid}_${DateTime.now().millisecondsSinceEpoch}.$ext';
+
+      final secureUrl = await cloudinary.uploadFile(
+        fileBytes: file.bytes!,
+        fileName: fileName,
+        folder: 'orgaflow/avatars',
+      );
+
+      // 4. Simpan URL ke Firestore
+      final userService = UserService();
+      final updatedProfile = await userService.updateFotoUrl(
+        uid: _currentProfile.uid,
+        fotoUrl: secureUrl,
+      );
+
+      if (!mounted) return;
+      setState(() => _currentProfile = updatedProfile);
+
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Foto profil berhasil diperbarui!'),
+          backgroundColor: AppTheme.success,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      // ignore: use_build_context_synchronously
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceAll('Exception: ', '')),
+          backgroundColor: AppTheme.error,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isUploadingPhoto = false);
     }
   }
 
@@ -403,25 +490,80 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       child: Column(
         children: [
-          // Avatar
-          Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: AppTheme.lightBlue, width: 3),
-            ),
-            child: CircleAvatar(
-              radius: 44,
-              backgroundColor: AppTheme.lightBlue,
-              backgroundImage: _currentProfile.fotoUrl?.isNotEmpty == true
-                  ? NetworkImage(_currentProfile.fotoUrl!)
-                  : null,
-              child: _currentProfile.fotoUrl?.isNotEmpty == true
-                  ? null
-                  : const Icon(
-                      Icons.person_rounded,
-                      size: 44,
-                      color: AppTheme.primaryBlue,
+          // Avatar dengan tombol edit foto
+          GestureDetector(
+            onTap: _isUploadingPhoto
+                ? null
+                : () => _handlePickAndUploadPhoto(context),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Lingkaran border
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppTheme.lightBlue, width: 3),
+                  ),
+                  child: CircleAvatar(
+                    radius: 44,
+                    backgroundColor: AppTheme.lightBlue,
+                    backgroundImage:
+                        _currentProfile.fotoUrl?.isNotEmpty == true
+                        ? NetworkImage(_currentProfile.fotoUrl!)
+                        : null,
+                    child: _currentProfile.fotoUrl?.isNotEmpty == true
+                        ? null
+                        : const Icon(
+                            Icons.person_rounded,
+                            size: 44,
+                            color: AppTheme.primaryBlue,
+                          ),
+                  ),
+                ),
+
+                // Loading overlay saat upload
+                if (_isUploadingPhoto)
+                  Container(
+                    width: 94,
+                    height: 94,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.black.withOpacity(0.45),
                     ),
+                    child: const Center(
+                      child: SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                // Badge kamera (pojok kanan bawah)
+                if (!_isUploadingPhoto)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: AppTheme.primaryBlue,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 14),

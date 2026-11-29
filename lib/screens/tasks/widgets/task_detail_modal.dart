@@ -850,21 +850,20 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
         widget.onDelegate != null) {
       return SizedBox(
         width: double.infinity,
-        height: 44,
+        height: 48,
         child: FilledButton.icon(
           onPressed: () {
             Navigator.pop(context);
             widget.onDelegate?.call();
           },
-          icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
           label: const Text(
             'Tugaskan ke Anggota Divisi',
-            style: TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
           style: FilledButton.styleFrom(
             backgroundColor: AppTheme.primaryBlue,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(50),
             ),
           ),
         ),

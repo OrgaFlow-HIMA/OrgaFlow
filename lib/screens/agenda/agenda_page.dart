@@ -85,37 +85,48 @@ class _AgendaPageState extends State<AgendaPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Color(0xFFDCE7FF),
-            Color(0xFFEDF2FF),
-            AppTheme.background,
-            Colors.white,
-          ],
-          stops: [0.0, 0.25, 0.65, 1.0],
-        ),
-      ),
-      child: Stack(
+    return Scaffold(
+      backgroundColor: AppTheme.background,
+      body: Stack(
         children: [
-          // Wave background (lebih samar dibanding dashboard)
+          // ==========================================================
+          // 1. ALAS PUTIH STATIS DI PALING BAWAH (ANTI KEPOTONG)
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG
+          // ==========================================================
           Positioned(
             top: 0,
             left: 0,
             right: 0,
             height: 420,
-            child: IgnorePointer(
-              child: CustomPaint(
-                painter: _AgendaSoftBackgroundPainter(),
-                size: Size.infinite,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [0.0, 0.25, 1.0],
+                ),
+              ),
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _AgendaSoftBackgroundPainter(),
+                  size: Size.infinite,
+                ),
               ),
             ),
           ),
 
-          // Konten
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
           SafeArea(
             bottom: false,
             child: StreamBuilder<List<Agenda>>(
@@ -145,7 +156,9 @@ class _AgendaPageState extends State<AgendaPage> {
                     const Duration(milliseconds: 300),
                   ),
                   child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
                     padding: EdgeInsets.zero,
                     children: [
                       // Bagian atas (judul + tabs) di atas background
@@ -170,6 +183,11 @@ class _AgendaPageState extends State<AgendaPage> {
                       // Panel putih berisi list agenda
                       Container(
                         width: double.infinity,
+                        constraints: BoxConstraints(
+                          minHeight:
+                              MediaQuery.of(context).size.height *
+                              0.7, // 70% dari tinggi layar
+                        ),
                         padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
                         decoration: const BoxDecoration(
                           color: Colors.white,
@@ -179,6 +197,7 @@ class _AgendaPageState extends State<AgendaPage> {
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             // Section header dinamis
                             _buildSectionHeader(),
@@ -434,7 +453,6 @@ class _AgendaPageState extends State<AgendaPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row
           // Header Row
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -910,16 +928,12 @@ class _AgendaPageState extends State<AgendaPage> {
 }
 
 // ============ SOFT BACKGROUND PAINTER ============
-// Sama seperti DashboardBackgroundPainter, tapi opacity diturunkan
-// (~50% lebih samar) agar tidak menyala di halaman Agenda.
-
 class _AgendaSoftBackgroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final width = size.width;
     final height = size.height;
 
-    // Wave 1 — versi dashboard, dipudarkan
     final wave1 = Path()
       ..moveTo(0, 0)
       ..lineTo(width, 0)
@@ -946,16 +960,11 @@ class _AgendaSoftBackgroundPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [
-          Color(0x80B8CCFF), // 50% opacity (semula solid)
-          Color(0x66D5E1FF), // 40%
-          Color(0x33EAF0FF), // 20%
-        ],
+        colors: [Color(0x80B8CCFF), Color(0x66D5E1FF), Color(0x33EAF0FF)],
       ).createShader(Rect.fromLTWH(0, 0, width, height));
 
     canvas.drawPath(wave1, paint1);
 
-    // Wave 2 — versi dashboard, dipudarkan
     final wave2 = Path()
       ..moveTo(0, height * 0.28)
       ..cubicTo(
@@ -981,16 +990,11 @@ class _AgendaSoftBackgroundPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topRight,
         end: Alignment.bottomLeft,
-        colors: [
-          Color(0x3386A8FF), // 20% (semula 0x55 = 33%)
-          Color(0x1F86A8FF), // 12% (semula 0x33 = 20%)
-          Color(0x00FFFFFF), // transparan
-        ],
+        colors: [Color(0x3386A8FF), Color(0x1F86A8FF), Color(0x00FFFFFF)],
       ).createShader(Rect.fromLTWH(0, 0, width, height));
 
     canvas.drawPath(wave2, paint2);
 
-    // Wave 3 — aksen transparan, dipudarkan
     final wave3 = Path()
       ..moveTo(0, height * 0.48)
       ..cubicTo(
@@ -1012,8 +1016,7 @@ class _AgendaSoftBackgroundPainter extends CustomPainter {
       )
       ..close();
 
-    final paint3 = Paint()
-      ..color = const Color(0x1486A8FF); // 8% (semula 0x22 = 13%)
+    final paint3 = Paint()..color = const Color(0x1486A8FF);
 
     canvas.drawPath(wave3, paint3);
   }

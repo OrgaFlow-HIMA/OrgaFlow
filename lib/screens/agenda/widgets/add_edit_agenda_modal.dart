@@ -83,15 +83,9 @@ class _AddEditAgendaModalState extends State<AddEditAgendaModal> {
     final a = widget.agenda;
     _judulController = TextEditingController(text: a?.judul ?? '');
     _deskripsiController = TextEditingController(text: a?.deskripsi ?? '');
-    _kategoriController = TextEditingController(
-      text: a?.kategori ?? 'BPH & BPO',
-    );
+    _kategoriController = TextEditingController(text: a?.kategori ?? '');
     _tipe = a?.tipe.toLowerCase() == 'online' ? 'online' : 'offline';
-    _lokasiController = TextEditingController(
-      text:
-          a?.lokasi ??
-          (_tipe == 'online' ? 'Google Meet' : 'Ruang Rapat Gedung B'),
-    );
+    _lokasiController = TextEditingController(text: a?.lokasi ?? '');
     _linkMeetingController = TextEditingController(text: a?.linkMeeting ?? '');
     _linkAbsensiController = TextEditingController(text: a?.linkAbsensi ?? '');
     _tanggalWaktu =

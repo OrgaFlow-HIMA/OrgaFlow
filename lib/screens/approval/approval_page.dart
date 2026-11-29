@@ -58,27 +58,34 @@ class _ApprovalPageState extends State<ApprovalPage> {
 
     return Scaffold(
       backgroundColor: AppTheme.background,
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFDCE7FF),
-              Color(0xFFEDF2FF),
-              AppTheme.background,
-              Colors.white,
-            ],
-            stops: [0.0, 0.25, 0.65, 1.0],
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 420,
+      body: Stack(
+        children: [
+          // ==========================================================
+          // 1. ALAS PUTIH STATIS DI PALING BAWAH (ANTI KEPOTONG)
+          // ==========================================================
+          Positioned.fill(child: Container(color: Colors.white)),
+
+          // ==========================================================
+          // 2. BACKGROUND GELOMBANG
+          // ==========================================================
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 420,
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0xFFDCE7FF),
+                    Color(0xFFEDF2FF),
+                    AppTheme.background,
+                  ],
+                  stops: [0.0, 0.25, 1.0],
+                ),
+              ),
               child: IgnorePointer(
                 child: CustomPaint(
                   painter: _ApprovalSoftBackgroundPainter(),
@@ -86,101 +93,114 @@ class _ApprovalPageState extends State<ApprovalPage> {
                 ),
               ),
             ),
-            SafeArea(
-              bottom: false,
-              child: StreamBuilder<List<Proposal>>(
-                stream: _proposalService.watchAllProposals(),
-                builder: (context, snapshot) {
-                  final allProposals = snapshot.data ?? [];
-                  final isLoading =
-                      snapshot.connectionState == ConnectionState.waiting &&
-                      !snapshot.hasData;
+          ),
 
-                  final pendingCount = allProposals
-                      .where((p) => p.status == ProposalStatus.menunggu)
-                      .length;
-                  final approvedCount = allProposals
-                      .where((p) => p.status == ProposalStatus.disetujui)
-                      .length;
-                  final otherCount = allProposals
-                      .where(
-                        (p) =>
-                            p.status == ProposalStatus.revisi ||
-                            p.status == ProposalStatus.ditolak,
-                      )
-                      .length;
+          // ==========================================================
+          // 3. KONTEN SCROLLABLE
+          // ==========================================================
+          SafeArea(
+            bottom: false,
+            child: StreamBuilder<List<Proposal>>(
+              stream: _proposalService.watchAllProposals(),
+              builder: (context, snapshot) {
+                final allProposals = snapshot.data ?? [];
+                final isLoading =
+                    snapshot.connectionState == ConnectionState.waiting &&
+                    !snapshot.hasData;
 
-                  final filteredProposals = allProposals.where((p) {
-                    switch (_selectedFilterIndex) {
-                      case 1:
-                        return p.status == ProposalStatus.menunggu;
-                      case 2:
-                        return p.status == ProposalStatus.disetujui;
-                      case 3:
-                        return p.status == ProposalStatus.revisi ||
-                            p.status == ProposalStatus.ditolak;
-                      default:
-                        return true;
-                    }
-                  }).toList();
+                final pendingCount = allProposals
+                    .where((p) => p.status == ProposalStatus.menunggu)
+                    .length;
+                final approvedCount = allProposals
+                    .where((p) => p.status == ProposalStatus.disetujui)
+                    .length;
+                final otherCount = allProposals
+                    .where(
+                      (p) =>
+                          p.status == ProposalStatus.revisi ||
+                          p.status == ProposalStatus.ditolak,
+                    )
+                    .length;
 
-                  return ListView(
-                    padding: EdgeInsets.zero,
-                    children: [
-                      // Bagian Atas
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildHeader(canPop),
-                            const SizedBox(height: 16),
-                            _buildFilterTabs(
-                              totalCount: allProposals.length,
-                              menungguCount: pendingCount,
-                              disetujuiCount: approvedCount,
-                              revisiCount: otherCount,
-                            ),
-                          ],
-                        ),
-                      ),
+                final filteredProposals = allProposals.where((p) {
+                  switch (_selectedFilterIndex) {
+                    case 1:
+                      return p.status == ProposalStatus.menunggu;
+                    case 2:
+                      return p.status == ProposalStatus.disetujui;
+                    case 3:
+                      return p.status == ProposalStatus.revisi ||
+                          p.status == ProposalStatus.ditolak;
+                    default:
+                      return true;
+                  }
+                }).toList();
 
-                      // Panel Putih
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(28),
+                return ListView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  padding: EdgeInsets.zero,
+                  children: [
+                    // Bagian Atas
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildHeader(canPop),
+                          const SizedBox(height: 16),
+                          _buildFilterTabs(
+                            totalCount: allProposals.length,
+                            menungguCount: pendingCount,
+                            disetujuiCount: approvedCount,
+                            revisiCount: otherCount,
                           ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildSectionHeader(totalPending: pendingCount),
-                            const SizedBox(height: 14),
-                            if (isLoading)
-                              _buildLoading()
-                            else if (filteredProposals.isEmpty)
-                              _buildEmptyState()
-                            else
-                              ...filteredProposals.map(
-                                (p) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: _buildProposalCard(p),
-                                ),
-                              ),
-                          ],
+                        ],
+                      ),
+                    ),
+
+                    // Panel Putih
+                    Container(
+                      width: double.infinity,
+                      constraints: BoxConstraints(
+                        minHeight:
+                            MediaQuery.of(context).size.height *
+                            0.7, // 70% dari tinggi layar
+                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 120),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
                         ),
                       ),
-                    ],
-                  );
-                },
-              ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildSectionHeader(totalPending: pendingCount),
+                          const SizedBox(height: 14),
+                          if (isLoading)
+                            _buildLoading()
+                          else if (filteredProposals.isEmpty)
+                            _buildEmptyState()
+                          else
+                            ...filteredProposals.map(
+                              (p) => Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: _buildProposalCard(p),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -223,17 +243,17 @@ class _ApprovalPageState extends State<ApprovalPage> {
                     : 'Persetujuan Ketua',
                 style: const TextStyle(
                   color: AppTheme.textPrimary,
-                  fontSize: 22,
+                  fontSize: 24,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.5,
+                  letterSpacing: -0.6,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               const Text(
                 'Kelola persetujuan berkas & pengajuan',
                 style: TextStyle(
                   color: AppTheme.textSecondary,
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -262,7 +282,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
         final tabWidth = constraints.maxWidth / labels.length;
 
         return Container(
-          height: 42, // Lebih proporsional
+          height: 42,
           decoration: BoxDecoration(
             color: AppTheme.lightBlue.withOpacity(0.5),
             borderRadius: BorderRadius.circular(12),
@@ -302,7 +322,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
                         child: AnimatedDefaultTextStyle(
                           duration: const Duration(milliseconds: 200),
                           style: TextStyle(
-                            fontSize: 10.5, // Lebih proporsional
+                            fontSize: 10.5,
                             fontWeight: isSelected
                                 ? FontWeight.w700
                                 : FontWeight.w600,
@@ -356,7 +376,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
               Text(
                 _sectionTitle,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: 18,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.textPrimary,
                 ),
@@ -371,7 +391,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
                     ? 'Pengajuan yang telah disetujui'
                     : 'Pengajuan dengan status revisi atau ditolak',
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: AppTheme.textSecondary,
                 ),
               ),
@@ -426,22 +446,22 @@ class _ApprovalPageState extends State<ApprovalPage> {
       case ProposalStatus.menunggu:
         badgeBg = AppTheme.warningBg;
         badgeColor = AppTheme.warning;
-        badgeText = 'MENUNGGU';
+        badgeText = 'Menunggu';
         break;
       case ProposalStatus.disetujui:
         badgeBg = AppTheme.successBg;
         badgeColor = AppTheme.success;
-        badgeText = 'DISETUJUI';
+        badgeText = 'Disetujui';
         break;
       case ProposalStatus.revisi:
         badgeBg = AppTheme.warningBg;
         badgeColor = const Color(0xFFD97706);
-        badgeText = 'REVISI';
+        badgeText = 'Revisi';
         break;
       case ProposalStatus.ditolak:
         badgeBg = AppTheme.errorBg;
         badgeColor = AppTheme.error;
-        badgeText = 'DITOLAK';
+        badgeText = 'Ditolak';
         break;
       default:
         badgeBg = AppTheme.lightBlue;
@@ -458,7 +478,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14), // Lebih proporsional
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppTheme.surface,
         borderRadius: BorderRadius.circular(16),
@@ -484,7 +504,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.primaryBlue,
                   ),
@@ -498,12 +518,12 @@ class _ApprovalPageState extends State<ApprovalPage> {
                 ),
                 decoration: BoxDecoration(
                   color: badgeBg,
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(50),
                 ),
                 child: Text(
                   badgeText,
                   style: TextStyle(
-                    fontSize: 8.5,
+                    fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     color: badgeColor,
                   ),
@@ -519,7 +539,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
               color: AppTheme.textPrimary,
               height: 1.3,
@@ -545,7 +565,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
                       const Text(
                         'Pengaju & Jenis',
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: 10,
                           color: AppTheme.textSecondary,
                         ),
                       ),
@@ -555,7 +575,7 @@ class _ApprovalPageState extends State<ApprovalPage> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.textPrimary,
                         ),
