@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/finance_transaction.dart';
 import '../../../services/finance_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class QrisPaymentSheet extends StatefulWidget {
   final FinanceTransaction transaction;
@@ -123,23 +124,14 @@ class _QrisPaymentSheetState extends State<QrisPaymentSheet> {
 
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Konfirmasi pembayaran berhasil dikirim ke Bendahara!',
-            ),
-            backgroundColor: AppTheme.success,
-          ),
+        showAppSnackBar(
+          context,
+          'Konfirmasi pembayaran berhasil dikirim ke Bendahara!',
         );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal mengirim konfirmasi: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal mengirim konfirmasi: $e');
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -479,12 +471,7 @@ class _QrisPaymentSheetState extends State<QrisPaymentSheet> {
             InkWell(
               onTap: () {
                 Clipboard.setData(ClipboardData(text: tx.nomorRekening!));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Nomor rekening disalin!'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
+                showAppSnackBar(context, 'Nomor rekening disalin!');
               },
               borderRadius: BorderRadius.circular(8),
               child: Container(

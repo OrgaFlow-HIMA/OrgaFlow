@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../services/finance_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class AddFinanceModal extends StatefulWidget {
   final FinanceService? financeService;
@@ -127,12 +128,7 @@ class _AddFinanceModalState extends State<AddFinanceModal> {
   }
 
   void _showMessage(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? AppTheme.error : AppTheme.success,
-      ),
-    );
+    showAppSnackBar(context, message);
   }
 
   String _formatDate(DateTime date) {
@@ -210,14 +206,8 @@ class _AddFinanceModalState extends State<AddFinanceModal> {
       );
 
       if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
       Navigator.pop(context);
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Data kas berhasil disimpan.'),
-          backgroundColor: AppTheme.success,
-        ),
-      );
+      showAppSnackBar(context, 'Data kas berhasil disimpan.');
     } catch (e, stackTrace) {
       debugPrint('GAGAL MENYIMPAN DATA KAS: $e');
       debugPrintStack(stackTrace: stackTrace);

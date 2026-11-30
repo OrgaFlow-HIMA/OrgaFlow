@@ -16,6 +16,7 @@ import '../finance/finance_page.dart';
 import '../finance/widgets/qris_payment_sheet.dart';
 import '../finance/widgets/verify_payments_modal.dart';
 import '../tasks/widgets/task_detail_modal.dart';
+import '../../widgets/app_toast.dart';
 
 class NotificationPage extends StatefulWidget {
   final String currentUserId;
@@ -144,7 +145,6 @@ class _NotificationPageState extends State<NotificationPage> {
 
   Future<void> _markSelectedAsRead() async {
     if (_selectedIds.isEmpty) return;
-    final messenger = ScaffoldMessenger.of(context);
     try {
       for (final id in _selectedIds) {
         await _notificationService.markAsRead(
@@ -154,18 +154,11 @@ class _NotificationPageState extends State<NotificationPage> {
       }
       if (mounted) {
         _exitSelectionMode();
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Ditandai telah dibaca.'),
-            backgroundColor: AppTheme.success,
-          ),
-        );
+        showAppSnackBar(context, 'Ditandai telah dibaca.');
       }
     } catch (e) {
       if (mounted) {
-        messenger.showSnackBar(
-          SnackBar(content: Text('Gagal: $e'), backgroundColor: AppTheme.error),
-        );
+        showAppSnackBar(context, 'Gagal: $e');
       }
     }
   }
@@ -194,28 +187,17 @@ class _NotificationPageState extends State<NotificationPage> {
 
     if (confirmed != true) return;
 
-    final messenger = ScaffoldMessenger.of(context);
     try {
       await _notificationService.deleteMultipleNotifications(
         _selectedIds.toList(),
       );
       if (mounted) {
         _exitSelectionMode();
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text('Notifikasi dihapus.'),
-            backgroundColor: AppTheme.success,
-          ),
-        );
+        showAppSnackBar(context, 'Notifikasi dihapus.');
       }
     } catch (e) {
       if (mounted) {
-        messenger.showSnackBar(
-          SnackBar(
-            content: Text('Gagal menghapus: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal menghapus notifikasi: $e');
       }
     }
   }
@@ -250,17 +232,13 @@ class _NotificationPageState extends State<NotificationPage> {
       items: [
         PopupMenuItem(
           onTap: () async {
-            final messenger = ScaffoldMessenger.of(context);
             await _notificationService.markAllAsRead(
               notifications: allNotifs,
               userId: widget.currentUserId,
             );
-            messenger.showSnackBar(
-              const SnackBar(
-                content: Text('Semua ditandai dibaca.'),
-                backgroundColor: AppTheme.success,
-              ),
-            );
+            if (mounted) {
+              showAppSnackBar(context, 'Semua ditandai dibaca.');
+            }
           },
           child: const Row(
             children: [
@@ -1090,7 +1068,6 @@ class _NotificationPageState extends State<NotificationPage> {
 
   Future<void> _handleNotificationRedirect(AppNotification notif) async {
     final refId = notif.referenceId;
-    final messenger = ScaffoldMessenger.of(context);
 
     // 1. TUGAS
     if (notif.type == NotificationType.task) {
@@ -1116,12 +1093,7 @@ class _NotificationPageState extends State<NotificationPage> {
       }
 
       // Fallback jika task tidak ditemukan atau refId kosong: buka dashboard / infokan
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Membuka menu Tugas organisasi.'),
-          backgroundColor: AppTheme.primaryBlue,
-        ),
-      );
+      showAppSnackBar(context, 'Membuka menu Tugas organisasi.');
       Navigator.maybePop(context);
       return;
     }
@@ -1246,22 +1218,12 @@ class _NotificationPageState extends State<NotificationPage> {
 
     // 4. AGENDA / UMUM
     if (notif.type == NotificationType.agenda) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Membuka detail Agenda organisasi.'),
-          backgroundColor: Color(0xFF15803D),
-        ),
-      );
+      showAppSnackBar(context, 'Membuka detail Agenda organisasi.');
       Navigator.maybePop(context);
       return;
     }
 
     // GENERAL NOTIFICATION
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(notif.title),
-        backgroundColor: AppTheme.primaryBlue,
-      ),
-    );
+    showAppSnackBar(context, notif.title);
   }
 }

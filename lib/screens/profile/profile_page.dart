@@ -11,6 +11,7 @@ import '../../services/user_service.dart';
 import '../../widgets/confirmation_dialog.dart';
 import '../auth/change_password_screen.dart';
 import 'widgets/edit_profile_modal.dart';
+import '../../widgets/app_toast.dart';
 
 class ProfilePage extends StatefulWidget {
   final UserProfile profile;
@@ -60,12 +61,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (file.bytes == null || file.bytes!.isEmpty) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Gagal membaca file foto. Coba lagi.'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal membaca file foto. Coba lagi.');
       }
       return;
     }
@@ -74,12 +70,7 @@ class _ProfilePageState extends State<ProfilePage> {
     const maxSizeBytes = 5 * 1024 * 1024;
     if (file.bytes!.length > maxSizeBytes) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Ukuran foto maksimal 5 MB.'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Ukuran foto maksimal 5 MB.');
       }
       return;
     }
@@ -90,7 +81,8 @@ class _ProfilePageState extends State<ProfilePage> {
       // 3. Upload ke Cloudinary
       final cloudinary = CloudinaryService();
       final ext = (file.extension ?? 'jpg').toLowerCase();
-      final fileName = 'avatar_${_currentProfile.uid}_${DateTime.now().millisecondsSinceEpoch}.$ext';
+      final fileName =
+          'avatar_${_currentProfile.uid}_${DateTime.now().millisecondsSinceEpoch}.$ext';
 
       final secureUrl = await cloudinary.uploadFile(
         fileBytes: file.bytes!,
@@ -109,21 +101,11 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() => _currentProfile = updatedProfile);
 
       // ignore: use_build_context_synchronously
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Foto profil berhasil diperbarui!'),
-          backgroundColor: AppTheme.success,
-        ),
-      );
+      showAppSnackBar(context, 'Foto profil berhasil diperbarui!');
     } catch (e) {
       if (!mounted) return;
       // ignore: use_build_context_synchronously
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceAll('Exception: ', '')),
-          backgroundColor: AppTheme.error,
-        ),
-      );
+      showAppSnackBar(context, e.toString().replaceAll('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _isUploadingPhoto = false);
     }
@@ -436,13 +418,9 @@ class _ProfilePageState extends State<ProfilePage> {
           _buildCircleIcon(
             icon: Icons.help_outline_rounded,
             onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Bantuan OrgaFlow: hubungi sekretariat HIMA TI',
-                  ),
-                  backgroundColor: AppTheme.primaryBlue,
-                ),
+              showAppSnackBar(
+                context,
+                'Bantuan OrgaFlow: hubungi sekretariat HIMA TI',
               );
             },
           ),
@@ -507,8 +485,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: CircleAvatar(
                     radius: 44,
                     backgroundColor: AppTheme.lightBlue,
-                    backgroundImage:
-                        _currentProfile.fotoUrl?.isNotEmpty == true
+                    backgroundImage: _currentProfile.fotoUrl?.isNotEmpty == true
                         ? NetworkImage(_currentProfile.fotoUrl!)
                         : null,
                     child: _currentProfile.fotoUrl?.isNotEmpty == true
@@ -536,8 +513,9 @@ class _ProfilePageState extends State<ProfilePage> {
                         height: 28,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       ),
                     ),

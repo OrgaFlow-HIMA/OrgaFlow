@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/user_profile.dart';
 import '../../services/auth_service.dart';
+import '../../widgets/app_toast.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   final UserProfile profile;
@@ -82,12 +83,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       await _authService.changePassword(newPassword: newPass);
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          backgroundColor: AppTheme.success,
-          content: Text('Password berhasil diperbarui!'),
-        ),
-      );
+      showAppSnackBar(context, 'Password berhasil diperbarui!');
 
       widget.onSuccess();
     } on AuthServiceException catch (e) {

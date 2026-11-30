@@ -9,6 +9,7 @@ import '../../services/finance_service.dart';
 import 'widgets/add_finance_modal.dart';
 import 'widgets/qris_payment_sheet.dart';
 import 'widgets/verify_payments_modal.dart';
+import '../../widgets/app_toast.dart';
 
 class FinancePage extends StatefulWidget {
   final UserRole userRole;
@@ -236,12 +237,7 @@ class _FinancePageState extends State<FinancePage> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal membuat PDF: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal membuat PDF: $e');
       }
     } finally {
       if (mounted) {
