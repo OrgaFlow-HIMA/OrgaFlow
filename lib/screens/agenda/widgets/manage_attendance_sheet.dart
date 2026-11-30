@@ -6,6 +6,7 @@ import '../../../models/agenda.dart';
 import '../../../models/attendance_record.dart';
 import '../../../models/user_profile.dart';
 import '../../../services/attendance_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class ManageAttendanceSheet extends StatefulWidget {
   final Agenda agenda;
@@ -55,12 +56,7 @@ class _ManageAttendanceSheetState extends State<ManageAttendanceSheet> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoadingUsers = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal memuat daftar peserta: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal memuat daftar peserta: $e');
       }
     }
   }
@@ -82,12 +78,7 @@ class _ManageAttendanceSheetState extends State<ManageAttendanceSheet> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal mengubah absensi ${user.nama}: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal mengubah absensi ${user.nama}: $e');
       }
     } finally {
       if (mounted) {

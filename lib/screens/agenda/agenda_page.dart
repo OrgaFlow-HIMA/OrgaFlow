@@ -8,6 +8,7 @@ import '../../services/agenda_service.dart';
 import 'widgets/add_edit_agenda_modal.dart';
 import 'widgets/manage_attendance_sheet.dart';
 import 'widgets/online_meeting_box.dart';
+import '../../widgets/app_toast.dart';
 
 class AgendaPage extends StatefulWidget {
   final String userName;
@@ -63,21 +64,11 @@ class _AgendaPageState extends State<AgendaPage> {
       try {
         await _agendaService.deleteAgenda(agenda.id);
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Agenda berhasil dihapus.'),
-              backgroundColor: AppTheme.success,
-            ),
-          );
+          showAppSnackBar(context, 'Agenda berhasil dihapus.');
         }
       } catch (e) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Gagal menghapus: $e'),
-              backgroundColor: AppTheme.error,
-            ),
-          );
+          showAppSnackBar(context, 'Gagal menghapus: $e');
         }
       }
     }
@@ -730,12 +721,10 @@ class _AgendaPageState extends State<AgendaPage> {
               FilledButton.icon(
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: absensiUrl));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Tautan absensi berhasil disalin!'),
-                      backgroundColor: AppTheme.success,
-                      duration: Duration(seconds: 2),
-                    ),
+                  showAppSnackBar(
+                    context,
+                    'Tautan absensi berhasil disalin!',
+                    duration: const Duration(seconds: 2),
                   );
                 },
                 icon: const Icon(Icons.copy_rounded, size: 14),

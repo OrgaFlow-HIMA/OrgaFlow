@@ -8,6 +8,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../enums/user_role.dart';
 import '../../../models/proposal.dart';
 import '../../../services/proposal_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class ProposalDetailModal extends StatefulWidget {
   final Proposal proposal;
@@ -110,12 +111,10 @@ class _ProposalDetailModalState extends State<ProposalDetailModal> {
   Future<void> _copyToClipboard(String text) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tautan berhasil disalin ke papan klip!'),
-          backgroundColor: AppTheme.success,
-          duration: Duration(seconds: 2),
-        ),
+      showAppSnackBar(
+        context,
+        'Tautan berhasil disalin ke papan klip!',
+        duration: const Duration(seconds: 2),
       );
     }
   }
@@ -157,12 +156,7 @@ class _ProposalDetailModalState extends State<ProposalDetailModal> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal membuka berkas: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal membuka berkas: $e');
       }
     } finally {
       if (mounted) setState(() => _isDownloading = false);
@@ -357,25 +351,14 @@ class _ProposalDetailModalState extends State<ProposalDetailModal> {
           dekanName: widget.currentUserName,
         );
       }
-
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Pengajuan berhasil disetujui!'),
-            backgroundColor: AppTheme.success,
-          ),
-        );
+        showAppSnackBar(context, 'Pengajuan berhasil disetujui!');
         widget.onUpdated?.call();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal menyetujui: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal menyetujui: $e');
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);
@@ -478,26 +461,17 @@ class _ProposalDetailModalState extends State<ProposalDetailModal> {
 
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isRevision
-                  ? 'Permintaan revisi berhasil dikirim ke pengaju.'
-                  : 'Pengajuan telah ditolak.',
-            ),
-            backgroundColor: isRevision ? AppTheme.warning : AppTheme.error,
-          ),
+        showAppSnackBar(
+          context,
+          isRevision
+              ? 'Permintaan revisi berhasil dikirim ke pengaju.'
+              : 'Pengajuan telah ditolak.',
         );
         widget.onUpdated?.call();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal memproses: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal memproses: $e');
       }
     } finally {
       if (mounted) setState(() => _isProcessing = false);

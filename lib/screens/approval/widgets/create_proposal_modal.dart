@@ -8,6 +8,7 @@ import '../../../models/user_profile.dart';
 import '../../../services/cloudinary_service.dart';
 import '../../../services/proposal_service.dart';
 import '../../../services/task_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class CreateProposalModal extends StatefulWidget {
   final UserProfile userProfile;
@@ -203,34 +204,22 @@ class _CreateProposalModalState extends State<CreateProposalModal> {
       if (result != null && result.files.isNotEmpty) {
         final file = result.files.first;
         if (file.bytes == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Gagal membaca berkas. Coba pilih berkas lain.'),
-              backgroundColor: AppTheme.error,
-            ),
+          showAppSnackBar(
+            context,
+            'Gagal membaca berkas. Coba pilih berkas lain.',
           );
           return;
         }
 
         if (file.size > 15 * 1024 * 1024) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Ukuran berkas maksimal 15 MB.'),
-              backgroundColor: AppTheme.error,
-            ),
-          );
+          showAppSnackBar(context, 'Ukuran berkas maksimal 15 MB.');
           return;
         }
 
         setState(() => _pickedFile = file);
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Gagal memilih berkas: $e'),
-          backgroundColor: AppTheme.error,
-        ),
-      );
+      showAppSnackBar(context, 'Gagal memilih berkas: $e');
     }
   }
 
@@ -280,22 +269,12 @@ class _CreateProposalModalState extends State<CreateProposalModal> {
 
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Pengajuan berhasil dibuat & dikirimkan!'),
-            backgroundColor: AppTheme.success,
-          ),
-        );
+        showAppSnackBar(context, 'Pengajuan berhasil dibuat & dikirimkan!');
         widget.onCreated?.call();
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal mengajukan: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal mengajukan: $e');
       }
     } finally {
       if (mounted) {

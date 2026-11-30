@@ -6,6 +6,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../models/announcement.dart';
 import '../../../services/announcement_service.dart';
 import '../../../services/cloudinary_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class CreateAnnouncementModal extends StatefulWidget {
   final AnnouncementService? announcementService;
@@ -101,12 +102,7 @@ class _CreateAnnouncementModalState extends State<CreateAnnouncementModal> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal memilih file gambar: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal memilih file gambar: $e');
       }
     }
   }
@@ -116,11 +112,9 @@ class _CreateAnnouncementModalState extends State<CreateAnnouncementModal> {
 
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sesi pengguna tidak valid. Silakan login kembali.'),
-          backgroundColor: AppTheme.error,
-        ),
+      showAppSnackBar(
+        context,
+        'Sesi pengguna tidak valid. Silakan login kembali.',
       );
       return;
     }
@@ -169,24 +163,9 @@ class _CreateAnnouncementModalState extends State<CreateAnnouncementModal> {
         posterUrl: posterUrl,
         tanggalWaktu: tanggalWaktu,
       );
-
-      if (mounted) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Pengumuman berhasil dipublikasikan!'),
-            backgroundColor: AppTheme.success,
-          ),
-        );
-      }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal mempublikasikan: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal mempublikasikan: $e');
       }
     } finally {
       if (mounted) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../widgets/app_toast.dart';
 
 /// Komponen reusable untuk menampilkan tautan meeting online di dalam kartu agenda.
 class OnlineMeetingBox extends StatelessWidget {
@@ -16,12 +17,10 @@ class OnlineMeetingBox extends StatelessWidget {
 
   void _copyToClipboard(BuildContext context) {
     Clipboard.setData(ClipboardData(text: meetUrl));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Tautan ruang rapat berhasil disalin ke clipboard!'),
-        backgroundColor: AppTheme.success,
-        duration: Duration(seconds: 2),
-      ),
+    showAppSnackBar(
+      context,
+      'Tautan ruang rapat berhasil disalin ke clipboard!',
+      duration: const Duration(seconds: 2),
     );
   }
 

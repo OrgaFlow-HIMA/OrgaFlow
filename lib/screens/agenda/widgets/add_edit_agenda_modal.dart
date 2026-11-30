@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/agenda.dart';
 import '../../../services/agenda_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class AddEditAgendaModal extends StatefulWidget {
   final Agenda? agenda;
@@ -145,82 +146,67 @@ class _AddEditAgendaModalState extends State<AddEditAgendaModal> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_tipe == 'online' && _linkMeetingController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Agenda online wajib menyertakan link Zoom atau Google Meet!',
-          ),
-          backgroundColor: AppTheme.error,
-        ),
-      );
-      return;
-    }
-
-    final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sesi login tidak ditemukan. Silakan login kembali.'),
-          backgroundColor: AppTheme.error,
-        ),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
-
-    try {
-      if (_isEdit) {
-        await widget.agendaService.updateAgenda(
-          agendaId: widget.agenda!.id,
-          judul: _judulController.text,
-          deskripsi: _deskripsiController.text,
-          kategori: _kategoriController.text,
-          tipe: _tipe,
-          lokasi: _lokasiController.text,
-          linkMeeting: _tipe == 'online' ? _linkMeetingController.text : null,
-          linkAbsensi: _tipe == 'online' ? _linkAbsensiController.text : null,
-          tanggalWaktu: _tanggalWaktu,
-          selesaiWaktu: _selesaiWaktu,
+      if (_tipe == 'online' && _linkMeetingController.text.trim().isEmpty) {
+        showAppSnackBar(
+          context,
+          'Agenda online wajib menyertakan link Zoom atau Google Meet!',
         );
-      } else {
-        await widget.agendaService.createAgenda(
-          createdBy: uid,
-          judul: _judulController.text,
-          deskripsi: _deskripsiController.text,
-          kategori: _kategoriController.text,
-          tipe: _tipe,
-          lokasi: _lokasiController.text,
-          linkMeeting: _tipe == 'online' ? _linkMeetingController.text : null,
-          linkAbsensi: _tipe == 'online' ? _linkAbsensiController.text : null,
-          tanggalWaktu: _tanggalWaktu,
-          selesaiWaktu: _selesaiWaktu,
-        );
+        return;
       }
 
-      if (mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              _isEdit
-                  ? 'Agenda berhasil diperbarui!'
-                  : 'Agenda berhasil ditambahkan!',
-            ),
-            backgroundColor: AppTheme.success,
-          ),
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) {
+        showAppSnackBar(
+          context,
+          'Sesi login tidak ditemukan. Silakan login kembali.',
         );
-        widget.onSuccess?.call();
+        return;
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal menyimpan agenda: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+
+      setState(() => _isLoading = true);
+
+      try {
+        if (_isEdit) {
+          await widget.agendaService.updateAgenda(
+            agendaId: widget.agenda!.id,
+            judul: _judulController.text,
+            deskripsi: _deskripsiController.text,
+            kategori: _kategoriController.text,
+            tipe: _tipe,
+            lokasi: _lokasiController.text,
+            linkMeeting: _tipe == 'online' ? _linkMeetingController.text : null,
+            linkAbsensi: _tipe == 'online' ? _linkAbsensiController.text : null,
+            tanggalWaktu: _tanggalWaktu,
+            selesaiWaktu: _selesaiWaktu,
+          );
+        } else {
+          await widget.agendaService.createAgenda(
+            createdBy: uid,
+            judul: _judulController.text,
+            deskripsi: _deskripsiController.text,
+            kategori: _kategoriController.text,
+            tipe: _tipe,
+            lokasi: _lokasiController.text,
+            linkMeeting: _tipe == 'online' ? _linkMeetingController.text : null,
+            linkAbsensi: _tipe == 'online' ? _linkAbsensiController.text : null,
+            tanggalWaktu: _tanggalWaktu,
+            selesaiWaktu: _selesaiWaktu,
+          );
+        }
+
+        if (mounted) {
+          final msg = _isEdit
+              ? 'Agenda berhasil diperbarui!'
+              : 'Agenda berhasil ditambahkan!';
+          Navigator.of(context).pop();
+          showAppSnackBar(context, msg);
+          widget.onSuccess?.call();
+        }
+      } catch (e) {
+        if (mounted) {
+          setState(() => _isLoading = false);
+          showAppSnackBar(context, 'Gagal menyimpan agenda: $e');
+        }
       }
     }
   }

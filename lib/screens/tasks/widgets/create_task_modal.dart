@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../services/task_service.dart';
+import '../../../widgets/app_toast.dart';
 
 class CreateTaskModal extends StatefulWidget {
   final TaskService taskService;
@@ -140,22 +141,15 @@ class _CreateTaskModalState extends State<CreateTaskModal> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_selectedDivisiId == null || _selectedDivisiId!.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Silakan pilih divisi tujuan tugas.'),
-          backgroundColor: AppTheme.error,
-        ),
-      );
+      showAppSnackBar(context, 'Silakan pilih divisi tujuan tugas.');
       return;
     }
 
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sesi login tidak ditemukan. Silakan login kembali.'),
-          backgroundColor: AppTheme.error,
-        ),
+      showAppSnackBar(
+        context,
+        'Sesi login tidak ditemukan. Silakan login kembali.',
       );
       return;
     }
