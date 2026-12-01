@@ -70,7 +70,11 @@ class _ProfilePageState extends State<ProfilePage> {
     const maxSizeBytes = 5 * 1024 * 1024;
     if (file.bytes!.length > maxSizeBytes) {
       if (context.mounted) {
-        showAppSnackBar(context, 'Ukuran foto maksimal 5 MB.');
+        showAppSnackBar(
+          context,
+          'Ukuran foto maksimal 5 MB.',
+          type: AppToastType.error,
+        );
       }
       return;
     }
@@ -105,7 +109,11 @@ class _ProfilePageState extends State<ProfilePage> {
     } catch (e) {
       if (!mounted) return;
       // ignore: use_build_context_synchronously
-      showAppSnackBar(context, e.toString().replaceAll('Exception: ', ''));
+      showAppSnackBar(
+        context,
+        e.toString().replaceAll('Exception: ', ''),
+        type: AppToastType.error,
+      );
     } finally {
       if (mounted) setState(() => _isUploadingPhoto = false);
     }
@@ -421,6 +429,7 @@ class _ProfilePageState extends State<ProfilePage> {
               showAppSnackBar(
                 context,
                 'Bantuan OrgaFlow: hubungi sekretariat HIMA TI',
+                type: AppToastType.info,
               );
             },
           ),

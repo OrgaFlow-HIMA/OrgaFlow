@@ -466,6 +466,7 @@ class _ProposalDetailModalState extends State<ProposalDetailModal> {
           isRevision
               ? 'Permintaan revisi berhasil dikirim ke pengaju.'
               : 'Pengajuan telah ditolak.',
+          type: isRevision ? AppToastType.success : AppToastType.info,
         );
         widget.onUpdated?.call();
       }

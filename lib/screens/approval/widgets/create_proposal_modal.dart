@@ -212,7 +212,11 @@ class _CreateProposalModalState extends State<CreateProposalModal> {
         }
 
         if (file.size > 15 * 1024 * 1024) {
-          showAppSnackBar(context, 'Ukuran berkas maksimal 15 MB.');
+          showAppSnackBar(
+            context,
+            'Ukuran berkas maksimal 15 MB.',
+            type: AppToastType.error,
+          );
           return;
         }
 

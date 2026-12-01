@@ -141,7 +141,11 @@ class _CreateTaskModalState extends State<CreateTaskModal> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_selectedDivisiId == null || _selectedDivisiId!.isEmpty) {
-      showAppSnackBar(context, 'Silakan pilih divisi tujuan tugas.');
+      showAppSnackBar(
+        context,
+        'Silakan pilih divisi tujuan tugas.',
+        type: AppToastType.error,
+      );
       return;
     }
 
@@ -150,6 +154,7 @@ class _CreateTaskModalState extends State<CreateTaskModal> {
       showAppSnackBar(
         context,
         'Sesi login tidak ditemukan. Silakan login kembali.',
+        type: AppToastType.error,
       );
       return;
     }

@@ -128,7 +128,11 @@ class _AddFinanceModalState extends State<AddFinanceModal> {
   }
 
   void _showMessage(String message, {bool isError = false}) {
-    showAppSnackBar(context, message);
+    showAppSnackBar(
+      context,
+      message,
+      type: isError ? AppToastType.error : AppToastType.success,
+    );
   }
 
   String _formatDate(DateTime date) {

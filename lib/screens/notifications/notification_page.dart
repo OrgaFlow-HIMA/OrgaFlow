@@ -1093,7 +1093,11 @@ class _NotificationPageState extends State<NotificationPage> {
       }
 
       // Fallback jika task tidak ditemukan atau refId kosong: buka dashboard / infokan
-      showAppSnackBar(context, 'Membuka menu Tugas organisasi.');
+      showAppSnackBar(
+        context,
+        'Membuka menu Tugas organisasi.',
+        type: AppToastType.info,
+      );
       Navigator.maybePop(context);
       return;
     }
@@ -1218,12 +1222,16 @@ class _NotificationPageState extends State<NotificationPage> {
 
     // 4. AGENDA / UMUM
     if (notif.type == NotificationType.agenda) {
-      showAppSnackBar(context, 'Membuka detail Agenda organisasi.');
+      showAppSnackBar(
+        context,
+        'Membuka detail Agenda organisasi.',
+        type: AppToastType.info,
+      );
       Navigator.maybePop(context);
       return;
     }
 
     // GENERAL NOTIFICATION
-    showAppSnackBar(context, notif.title);
+    showAppSnackBar(context, notif.title, type: AppToastType.info);
   }
 }

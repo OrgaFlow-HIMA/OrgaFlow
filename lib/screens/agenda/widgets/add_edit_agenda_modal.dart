@@ -150,6 +150,7 @@ class _AddEditAgendaModalState extends State<AddEditAgendaModal> {
         showAppSnackBar(
           context,
           'Agenda online wajib menyertakan link Zoom atau Google Meet!',
+          type: AppToastType.error,
         );
         return;
       }
@@ -159,6 +160,7 @@ class _AddEditAgendaModalState extends State<AddEditAgendaModal> {
         showAppSnackBar(
           context,
           'Sesi login tidak ditemukan. Silakan login kembali.',
+          type: AppToastType.error,
         );
         return;
       }
