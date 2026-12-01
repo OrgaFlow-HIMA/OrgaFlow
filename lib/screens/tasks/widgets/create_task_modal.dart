@@ -176,27 +176,18 @@ class _CreateTaskModalState extends State<CreateTaskModal> {
 
       if (mounted) {
         Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              isBendahara
-                  ? 'Tugas berhasil dibuat untuk Bendahara!'
-                  : 'Tugas berhasil dilimpahkan ke ${_selectedDivisiNama ?? 'Divisi'}!',
-            ),
-            backgroundColor: AppTheme.success,
-          ),
-        );
+       showAppSnackBar(
+  context,
+  isBendahara
+      ? 'Tugas berhasil dibuat untuk Bendahara!'
+      : 'Tugas berhasil dilimpahkan ke ${_selectedDivisiNama}', // cek huruf/tanda kutip persis di line 179
+);
         widget.onTaskCreated?.call();
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal membuat tugas: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+      showAppSnackBar(context, 'Gagal membuat tugas: $e');
       }
     }
   }

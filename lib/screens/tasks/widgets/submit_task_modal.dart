@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_orgaflow/widgets/app_toast.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../models/task.dart';
@@ -89,12 +90,7 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal memilih file: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+      showAppSnackBar(context, 'Gagal memilih file: $e');
       }
     }
   }
@@ -107,12 +103,7 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
 
     if (_submissionType == 'file') {
       if (_pickedFile == null || _pickedFile!.bytes == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Silakan pilih berkas hasil tugas terlebih dahulu.'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+      showAppSnackBar(context, 'Silakan pilih berkas hasil tugas terlebih ...'); // samain persis teks lengkap di line 108
         return;
       }
 
@@ -128,24 +119,14 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
       } catch (e) {
         if (mounted) {
           setState(() => _isUploading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Gagal mengunggah berkas: $e'),
-              backgroundColor: AppTheme.error,
-            ),
-          );
+        showAppSnackBar(context, 'Gagal mengunggah berkas: $e');
         }
         return;
       }
     } else {
       submissionUrl = _linkController.text.trim();
       if (submissionUrl.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tautan hasil pengerjaan wajib diisi.'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+      showAppSnackBar(context, 'Tautan hasil pengerjaan wajib diisi.');
         return;
       }
     }
@@ -164,23 +145,13 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
 
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Hasil tugas berhasil dikumpulkan!'),
-            backgroundColor: AppTheme.success,
-          ),
-        );
+      showAppSnackBar(context, 'Hasil tugas berhasil dikumpulkan!');
         widget.onSubmitted?.call();
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isUploading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal menyerahkan tugas: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+      showAppSnackBar(context, 'Gagal menyerahkan tugas: $e');
       }
     }
   }

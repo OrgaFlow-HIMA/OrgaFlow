@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_orgaflow/widgets/app_toast.dart';
 import 'package:http/http.dart' as http;
 import 'package:printing/printing.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -113,12 +114,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
         cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://');
 
     setState(() => _isDownloading = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Menyiapkan berkas...'),
-        duration: Duration(seconds: 2),
-      ),
-    );
+  showAppSnackBar(context, 'Menyiapkan berkas...');
 
     try {
       if (isCloudinaryOrDirect &&
@@ -137,13 +133,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
           await Printing.sharePdf(bytes: bytes, filename: sanitizedFilename);
 
           if (mounted) {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Berkas berhasil dibuka / diunduh.'),
-                backgroundColor: AppTheme.success,
-              ),
-            );
+showAppSnackBar(context, 'Berkas berhasil dibuka / diunduh.');
           }
           return;
         }
@@ -158,13 +148,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).hideCurrentSnackBar();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal mengunduh berkas: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+      showAppSnackBar(context, 'Gagal mengunduh berkas: $e');
       }
     } finally {
       if (mounted) setState(() => _isDownloading = false);

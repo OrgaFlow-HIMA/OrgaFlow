@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_orgaflow/widgets/app_toast.dart';
 import 'package:http/http.dart' as http;
 import 'package:printing/printing.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -89,12 +90,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
   void _previewDocument(String url, {required String candidateName}) {
     final cleanUrl = url.trim();
     if (cleanUrl.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lampiran dokumen tidak tersedia.'),
-          backgroundColor: AppTheme.error,
-        ),
-      );
+    showAppSnackBar(context, 'Lampiran dokumen tidak tersedia.');
       return;
     }
 
@@ -365,12 +361,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
   }) async {
     final cleanUrl = url.trim();
     if (cleanUrl.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Lampiran dokumen tidak tersedia.'),
-          backgroundColor: AppTheme.error,
-        ),
-      );
+    showAppSnackBar(context, 'Lampiran dokumen tidak tersedia.');
       return;
     }
 
@@ -382,25 +373,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
         cleanUrl.toLowerCase().endsWith('.jpeg');
 
     setState(() => _isDownloadingDoc = true);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Row(
-          children: [
-            SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
-            ),
-            SizedBox(width: 12),
-            Text('Mengunduh dokumen surat tugas...'),
-          ],
-        ),
-        duration: Duration(seconds: 2),
-      ),
-    );
+    showAppSnackBar(context, 'Mengunduh dokumen surat tugas...');
 
     try {
       if (isCloudinaryOrDirect) {
@@ -419,13 +392,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
           await Printing.sharePdf(bytes: bytes, filename: filename);
 
           if (mounted) {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Dokumen berhasil diunduh ke aplikasi.'),
-                backgroundColor: AppTheme.success,
-              ),
-            );
+          showAppSnackBar(context, 'Dokumen berhasil diunduh ke aplikasi.');
           }
           return;
         }
@@ -439,12 +406,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal mengunduh berkas: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+       showAppSnackBar(context, 'Gagal mengunduh berkas: $e');
       }
     } finally {
       if (mounted) {
@@ -538,12 +500,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
           FilledButton(
             onPressed: () async {
               if (!isApprove && noteController.text.trim().isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Alasan penolakan wajib diisi.'),
-                    backgroundColor: AppTheme.error,
-                  ),
-                );
+              showAppSnackBar(context, 'Alasan penolakan wajib diisi.');
                 return;
               }
 
@@ -563,12 +520,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                     '[OrgaFlow UserApproval] Selesai memanggil approveRegistration',
                   );
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Akun ${user.nama} berhasil disetujui.'),
-                        backgroundColor: AppTheme.success,
-                      ),
-                    );
+                  showAppSnackBar(context, 'Akun ${user.nama} berhasil disetujui.');
                   }
                 } else {
                   debugPrint(
@@ -582,12 +534,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                     '[OrgaFlow UserApproval] Selesai memanggil rejectRegistration',
                   );
                   if (mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Pendaftaran ${user.nama} ditolak.'),
-                        backgroundColor: AppTheme.error,
-                      ),
-                    );
+                   showAppSnackBar(context, 'Pendaftaran ${user.nama} ditolak.');
                   }
                 }
               } catch (e, stack) {
@@ -595,13 +542,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                   '[OrgaFlow UserApproval ERROR] Gagal setujui/tolak akun: $e\n$stack',
                 );
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Gagal memproses permohonan: $e'),
-                      backgroundColor: AppTheme.error,
-                      duration: const Duration(seconds: 4),
-                    ),
-                  );
+                 showAppSnackBar(context, 'Gagal memproses permohonan: $e');
                 }
               }
             },

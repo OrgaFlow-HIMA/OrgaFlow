@@ -286,7 +286,7 @@ class _AgendaPageState extends State<AgendaPage> {
         return Container(
           height: 46,
           decoration: BoxDecoration(
-            color: AppTheme.lightBlue.withOpacity(0.5),
+            color: AppTheme.lightBlue.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: AppTheme.borderLight),
           ),
@@ -306,7 +306,7 @@ class _AgendaPageState extends State<AgendaPage> {
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryBlue.withOpacity(0.25),
+                        color: AppTheme.primaryBlue.withValues(alpha: 0.25),
                         blurRadius: 8,
                         offset: const Offset(0, 3),
                       ),
@@ -435,7 +435,7 @@ class _AgendaPageState extends State<AgendaPage> {
         border: Border.all(color: AppTheme.borderLight),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.primaryBlue.withOpacity(0.035),
+            color: AppTheme.primaryBlue.withValues(alpha: 0.035),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -668,9 +668,9 @@ class _AgendaPageState extends State<AgendaPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppTheme.lightBlue.withOpacity(0.5),
+        color: AppTheme.lightBlue.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.accentBlue.withOpacity(0.18)),
+        border: Border.all(color: AppTheme.accentBlue.withValues(alpha: 0.18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -866,9 +866,9 @@ class _AgendaPageState extends State<AgendaPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: AppTheme.lightBlue.withOpacity(0.45),
+        color: AppTheme.lightBlue.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: AppTheme.accentBlue.withOpacity(0.18)),
+        border: Border.all(color: AppTheme.accentBlue.withValues(alpha: 0.18)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

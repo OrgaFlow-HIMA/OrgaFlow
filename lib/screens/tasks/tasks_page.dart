@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_orgaflow/widgets/app_toast.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../enums/user_role.dart';
@@ -101,21 +102,11 @@ class _TasksPageState extends State<TasksPage> {
         );
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Tugas berhasil disetujui dan ditandai selesai!'),
-            backgroundColor: AppTheme.success,
-          ),
-        );
+       showAppSnackBar(context, 'Tugas berhasil disetujui dan ditandai ...'); // samain persis teks lengkap di line 106
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal menyetujui tugas: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+       showAppSnackBar(context, 'Gagal menyetujui tugas: $e');
       }
     } finally {
       if (mounted) {

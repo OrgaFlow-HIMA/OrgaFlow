@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_orgaflow/widgets/app_toast.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../models/task.dart';
@@ -100,25 +101,13 @@ class _DelegateTaskModalState extends State<DelegateTaskModal> {
 
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Tugas berhasil didelegasikan ke $_selectedMemberNama!',
-            ),
-            backgroundColor: AppTheme.success,
-          ),
-        );
+      showAppSnackBar(context, 'Tugas berhasil didelegasikan ke $_selectedMemberNama!');
         widget.onDelegated?.call();
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal mendelegasikan tugas: $e'),
-            backgroundColor: AppTheme.error,
-          ),
-        );
+        showAppSnackBar(context, 'Gagal mendelegasikan tugas: $e');
       }
     }
   }

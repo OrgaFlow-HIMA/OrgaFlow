@@ -404,7 +404,7 @@ class _AddEditAgendaModalState extends State<AddEditAgendaModal> {
                         borderRadius: BorderRadius.circular(50),
                         boxShadow: [
                           BoxShadow(
-                            color: AppTheme.primaryBlue.withOpacity(0.25),
+                            color: AppTheme.primaryBlue.withValues(alpha: 0.25),
                             blurRadius: 12,
                             offset: const Offset(0, 5),
                           ),
@@ -460,7 +460,7 @@ class _AddEditAgendaModalState extends State<AddEditAgendaModal> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppTheme.lightBlue.withOpacity(0.5),
+        color: AppTheme.lightBlue.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppTheme.borderLight),
       ),
@@ -508,9 +508,9 @@ class _AddEditAgendaModalState extends State<AddEditAgendaModal> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.lightBlue.withOpacity(0.45),
+        color: AppTheme.lightBlue.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppTheme.accentBlue.withOpacity(0.18)),
+        border: Border.all(color: AppTheme.accentBlue.withValues(alpha: 0.18)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -723,7 +723,7 @@ class _TypeChip extends StatelessWidget {
             boxShadow: selected
                 ? [
                     BoxShadow(
-                      color: AppTheme.primaryBlue.withOpacity(0.25),
+                      color: AppTheme.primaryBlue.withValues(alpha: 0.25),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),

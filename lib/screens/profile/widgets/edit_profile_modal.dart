@@ -4,7 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/division_helper.dart';
 import '../../../models/user_profile.dart';
 import '../../../services/auth_service.dart';
-
+import '../../../widgets/app_toast.dart';
 class EditProfileModal extends StatefulWidget {
   final UserProfile profile;
   final AuthService? authService;
@@ -105,12 +105,8 @@ class _EditProfileModalState extends State<EditProfileModal> {
       widget.onProfileUpdated?.call(updatedProfile);
       Navigator.of(context).pop();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profil berhasil diperbarui.'),
-          backgroundColor: AppTheme.success,
-        ),
-      );
+     showAppSnackBar(context, 'Profil berhasil diperbarui.');
+
     } catch (e) {
       if (!mounted) return;
       setState(() {
