@@ -90,7 +90,7 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
       }
     } catch (e) {
       if (mounted) {
-      showAppSnackBar(context, 'Gagal memilih file: $e');
+        showAppSnackBar(context, 'Gagal memilih file: $e');
       }
     }
   }
@@ -103,7 +103,11 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
 
     if (_submissionType == 'file') {
       if (_pickedFile == null || _pickedFile!.bytes == null) {
-      showAppSnackBar(context, 'Silakan pilih berkas hasil tugas terlebih ...'); // samain persis teks lengkap di line 108
+        showAppSnackBar(
+          context,
+          'Silakan pilih berkas hasil tugas terlebih dahulu',
+          type: AppToastType.error,
+        );
         return;
       }
 
@@ -119,14 +123,18 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
       } catch (e) {
         if (mounted) {
           setState(() => _isUploading = false);
-        showAppSnackBar(context, 'Gagal mengunggah berkas: $e');
+          showAppSnackBar(context, 'Gagal mengunggah berkas: $e');
         }
         return;
       }
     } else {
       submissionUrl = _linkController.text.trim();
       if (submissionUrl.isEmpty) {
-      showAppSnackBar(context, 'Tautan hasil pengerjaan wajib diisi.');
+        showAppSnackBar(
+          context,
+          'Tautan hasil pengerjaan wajib diisi.',
+          type: AppToastType.error,
+        );
         return;
       }
     }
@@ -145,13 +153,13 @@ class _SubmitTaskModalState extends State<SubmitTaskModal> {
 
       if (mounted) {
         Navigator.pop(context);
-      showAppSnackBar(context, 'Hasil tugas berhasil dikumpulkan!');
+        showAppSnackBar(context, 'Hasil tugas berhasil dikumpulkan!');
         widget.onSubmitted?.call();
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isUploading = false);
-      showAppSnackBar(context, 'Gagal menyerahkan tugas: $e');
+        showAppSnackBar(context, 'Gagal menyerahkan tugas: $e');
       }
     }
   }

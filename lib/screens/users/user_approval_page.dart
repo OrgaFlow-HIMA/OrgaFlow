@@ -90,7 +90,11 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
   void _previewDocument(String url, {required String candidateName}) {
     final cleanUrl = url.trim();
     if (cleanUrl.isEmpty) {
-    showAppSnackBar(context, 'Lampiran dokumen tidak tersedia.');
+      showAppSnackBar(
+        context,
+        'Lampiran dokumen tidak tersedia.',
+        type: AppToastType.error,
+      );
       return;
     }
 
@@ -361,7 +365,11 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
   }) async {
     final cleanUrl = url.trim();
     if (cleanUrl.isEmpty) {
-    showAppSnackBar(context, 'Lampiran dokumen tidak tersedia.');
+      showAppSnackBar(
+        context,
+        'Lampiran dokumen tidak tersedia.',
+        type: AppToastType.error,
+      );
       return;
     }
 
@@ -373,7 +381,11 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
         cleanUrl.toLowerCase().endsWith('.jpeg');
 
     setState(() => _isDownloadingDoc = true);
-    showAppSnackBar(context, 'Mengunduh dokumen surat tugas...');
+    showAppSnackBar(
+      context,
+      'Mengunduh dokumen surat tugas...',
+      type: AppToastType.info,
+    );
 
     try {
       if (isCloudinaryOrDirect) {
@@ -392,7 +404,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
           await Printing.sharePdf(bytes: bytes, filename: filename);
 
           if (mounted) {
-          showAppSnackBar(context, 'Dokumen berhasil diunduh ke aplikasi.');
+            showAppSnackBar(context, 'Dokumen berhasil diunduh ke aplikasi.');
           }
           return;
         }
@@ -406,7 +418,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
       }
     } catch (e) {
       if (mounted) {
-       showAppSnackBar(context, 'Gagal mengunduh berkas: $e');
+        showAppSnackBar(context, 'Gagal mengunduh berkas: $e');
       }
     } finally {
       if (mounted) {
@@ -500,7 +512,11 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
           FilledButton(
             onPressed: () async {
               if (!isApprove && noteController.text.trim().isEmpty) {
-              showAppSnackBar(context, 'Alasan penolakan wajib diisi.');
+                showAppSnackBar(
+                  context,
+                  'Alasan penolakan wajib diisi.',
+                  type: AppToastType.error,
+                );
                 return;
               }
 
@@ -520,7 +536,10 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                     '[OrgaFlow UserApproval] Selesai memanggil approveRegistration',
                   );
                   if (mounted) {
-                  showAppSnackBar(context, 'Akun ${user.nama} berhasil disetujui.');
+                    showAppSnackBar(
+                      context,
+                      'Akun ${user.nama} berhasil disetujui.',
+                    );
                   }
                 } else {
                   debugPrint(
@@ -534,7 +553,10 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                     '[OrgaFlow UserApproval] Selesai memanggil rejectRegistration',
                   );
                   if (mounted) {
-                   showAppSnackBar(context, 'Pendaftaran ${user.nama} ditolak.');
+                    showAppSnackBar(
+                      context,
+                      'Pendaftaran ${user.nama} ditolak.',
+                    );
                   }
                 }
               } catch (e, stack) {
@@ -542,7 +564,7 @@ class _UserApprovalPageState extends State<UserApprovalPage> {
                   '[OrgaFlow UserApproval ERROR] Gagal setujui/tolak akun: $e\n$stack',
                 );
                 if (mounted) {
-                 showAppSnackBar(context, 'Gagal memproses permohonan: $e');
+                  showAppSnackBar(context, 'Gagal memproses permohonan: $e');
                 }
               }
             },

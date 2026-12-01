@@ -114,7 +114,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
         cleanUrl.startsWith('http://') || cleanUrl.startsWith('https://');
 
     setState(() => _isDownloading = true);
-  showAppSnackBar(context, 'Menyiapkan berkas...');
+    showAppSnackBar(context, 'Menyiapkan berkas...', type: AppToastType.info);
 
     try {
       if (isCloudinaryOrDirect &&
@@ -133,7 +133,7 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
           await Printing.sharePdf(bytes: bytes, filename: sanitizedFilename);
 
           if (mounted) {
-showAppSnackBar(context, 'Berkas berhasil dibuka / diunduh.');
+            showAppSnackBar(context, 'Berkas berhasil dibuka / diunduh.');
           }
           return;
         }
@@ -148,7 +148,7 @@ showAppSnackBar(context, 'Berkas berhasil dibuka / diunduh.');
       }
     } catch (e) {
       if (mounted) {
-      showAppSnackBar(context, 'Gagal mengunduh berkas: $e');
+        showAppSnackBar(context, 'Gagal mengunduh berkas: $e');
       }
     } finally {
       if (mounted) setState(() => _isDownloading = false);

@@ -102,11 +102,14 @@ class _TasksPageState extends State<TasksPage> {
         );
       }
       if (mounted) {
-       showAppSnackBar(context, 'Tugas berhasil disetujui dan ditandai ...'); // samain persis teks lengkap di line 106
+        showAppSnackBar(
+          context,
+          'Tugas berhasil disetujui dan ditandai selesai!',
+        );
       }
     } catch (e) {
       if (mounted) {
-       showAppSnackBar(context, 'Gagal menyetujui tugas: $e');
+        showAppSnackBar(context, 'Gagal menyetujui tugas: $e');
       }
     } finally {
       if (mounted) {

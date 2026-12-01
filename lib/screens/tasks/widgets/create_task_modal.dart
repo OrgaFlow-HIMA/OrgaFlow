@@ -176,18 +176,18 @@ class _CreateTaskModalState extends State<CreateTaskModal> {
 
       if (mounted) {
         Navigator.of(context).pop();
-       showAppSnackBar(
-  context,
-  isBendahara
-      ? 'Tugas berhasil dibuat untuk Bendahara!'
-      : 'Tugas berhasil dilimpahkan ke ${_selectedDivisiNama}', // cek huruf/tanda kutip persis di line 179
-);
+        showAppSnackBar(
+          context,
+          isBendahara
+              ? 'Tugas berhasil dibuat untuk Bendahara!'
+              : 'Tugas berhasil dilimpahkan ke ${_selectedDivisiNama ?? 'Divisi'}!',
+        );
         widget.onTaskCreated?.call();
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-      showAppSnackBar(context, 'Gagal membuat tugas: $e');
+        showAppSnackBar(context, 'Gagal membuat tugas: $e');
       }
     }
   }
