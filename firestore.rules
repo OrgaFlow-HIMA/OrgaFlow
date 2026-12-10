@@ -1,0 +1,258 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================================
+    // Helper Functions
+    // =====================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return isSignedIn()
+        && exists(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        );
+    }
+
+    function userDoc() {
+      return get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      );
+    }
+
+    function isActive() {
+      return userExists()
+        && userDoc().data.status_akun == 'aktif';
+    }
+
+    function role() {
+      return userDoc().data.role;
+    }
+
+    function isRole(allowedRoles) {
+      return isActive()
+        && role() in allowedRoles;
+    }
+
+    // =====================================================
+    // User Profiles
+    // =====================================================
+
+    match /users/{userId} {
+
+      // Semua pengguna terautentikasi dapat membaca profil
+      allow read: if isSignedIn();
+
+      // Calon pengguna baru dapat mendaftar profil mandiri (status wajib 'menunggu_persetujuan')
+      // Atau Sekretaris aktif dapat membuat profil pengguna
+      allow create: if isSignedIn() && (
+        (request.auth.uid == userId && request.resource.data.status_akun == 'menunggu_persetujuan') ||
+        isRole(['sekretaris'])
+      );
+
+      // Pengguna dapat memperbarui profil sendiri,
+      // kecuali field status_akun dan role.
+      // Sekretaris dapat memperbarui profil pengguna lain,
+      // termasuk status akun dan role.
+      allow update: if isSignedIn() && (
+        (
+          request.auth.uid == userId &&
+          !request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasAny(['status_akun', 'role'])
+        ) ||
+        isRole(['sekretaris'])
+      );
+
+      // Hanya sekretaris yang dapat menghapus jika pendaftaran ditolak
+      allow delete: if isRole(['sekretaris']);
+    }
+
+    // =====================================================
+    // Divisions
+    // =====================================================
+
+    match /divisi/{divisionId} {
+      allow read: if isActive();
+      allow write: if false;
+    }
+
+    // =====================================================
+    // Tasks
+    // =====================================================
+
+    match /tasks/{taskId} {
+
+      allow read: if isActive();
+
+      // Sekretaris membuat tugas yang dilimpahkan ke divisi
+      allow create: if isRole(['sekretaris'])
+        && request.resource.data.created_by == request.auth.uid;
+
+      // Pembaruan tugas:
+      // 1. Sekretaris dapat memperbarui semua tugas
+      // 2. Kadiv dapat memperbarui tugas divisinya (delegasi & konfirmasi)
+      // 3. Anggota yang ditugaskan dapat submit hasil pengerjaan
+      // 4. Bendahara dapat mengumpulkan tugas yang ditujukan ke bendahara
+      allow update: if isActive() && (
+        isRole(['sekretaris']) ||
+        (isRole(['kepala_divisi']) && resource.data.divisi_id == userDoc().data.divisi_id) ||
+        (resource.data.assigned_to_uid == request.auth.uid) ||
+        (isRole(['bendahara']) && (resource.data.target_role == 'bendahara' || resource.data.divisi_id == 'bendahara'))
+      );
+
+      // Hanya Sekretaris yang dapat menghapus tugas
+      allow delete: if isRole(['sekretaris']);
+    }
+
+    // =====================================================
+    // Agendas
+    // =====================================================
+
+    match /agenda/{agendaId} {
+
+      // Semua pengguna aktif dapat membaca agenda
+      allow read: if isActive();
+
+      // Hanya Sekretaris yang dapat membuat agenda
+      allow create: if isRole(['sekretaris'])
+        && request.resource.data.created_by == request.auth.uid;
+
+      // Hanya Sekretaris yang dapat memperbarui agenda
+      allow update: if isRole(['sekretaris']);
+
+      // Hanya Sekretaris yang dapat menghapus agenda
+      allow delete: if isRole(['sekretaris']);
+    }
+
+    // =====================================================
+    // Absensi & Kehadiran (Attendance)
+    // =====================================================
+
+    match /absensi/{absensiId} {
+
+      // Semua pengguna aktif dapat melihat data absensi
+      allow read: if isActive();
+
+      // Hanya Sekretaris aktif yang dapat membuat, mengubah, atau menghapus absensi
+      allow create, update, delete: if isRole(['sekretaris']);
+    }
+
+    // =====================================================
+    // Notifikasi (Notifications)
+    // =====================================================
+
+    match /notifications/{notifId} {
+
+      // Semua pengguna aktif dapat membaca notifikasi
+      allow read: if isActive();
+
+      // Pengurus aktif (Sekretaris & Bendahara) dapat membuat notifikasi tugas, agenda, atau kas
+      allow create: if isRole(['sekretaris', 'bendahara']);
+
+      // Pengguna aktif dapat memperbarui daftar read_by (menandai notifikasi telah dibaca)
+      allow update: if isActive()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read_by']);
+
+      // Hanya Sekretaris yang dapat menghapus notifikasi
+      allow delete: if isRole(['sekretaris']);
+    }
+
+    // =====================================================
+    // Pengumuman (Announcements)
+    // =====================================================
+
+    match /announcements/{announcementId} {
+
+      // Semua pengguna aktif dapat membaca pengumuman
+      allow read: if isActive();
+
+      // Hanya Sekretaris aktif yang dapat membuat pengumuman
+      allow create: if isRole(['sekretaris'])
+        && request.resource.data.created_by == request.auth.uid;
+
+      // Hanya Sekretaris yang dapat memperbarui dan menghapus pengumuman
+      allow update, delete: if isRole(['sekretaris']);
+    }
+
+    // =====================================================
+    // Proposals & Approvals (Persetujuan Ketua & Dekan)
+    // =====================================================
+
+    match /proposals/{proposalId} {
+
+      // Semua pengguna aktif dapat membaca pengajuan
+      allow read: if isActive();
+
+      // Pengurus aktif (Sekretaris, Bendahara, Kadiv, dll.) dapat membuat pengajuan
+      allow create: if isActive()
+        && request.resource.data.applicant_uid == request.auth.uid;
+
+      // Update proposal:
+      // 1. Ketua & Wakil Ketua untuk menyetujui, menolak, atau revisi
+      // 2. Dekan untuk menyetujui, menolak, atau revisi
+      // 3. Pengaju untuk memperbarui proposal miliknya jika diminta revisi
+      allow update: if isActive() && (
+        isRole(['ketua', 'wakil_ketua', 'dekan']) ||
+        resource.data.applicant_uid == request.auth.uid
+      );
+
+      // Hanya pengaju (jika masih draft/menunggu) atau Sekretaris yang dapat menghapus
+      allow delete: if isActive() && (
+        resource.data.applicant_uid == request.auth.uid ||
+        isRole(['sekretaris'])
+      );
+    }
+
+    // =====================================================
+    // Finance Transactions
+    // =====================================================
+
+    match /finance_transactions/{txId} {
+
+      // Semua pengguna aktif dapat membaca data kas
+      allow read: if isActive();
+
+      // Hanya Bendahara aktif yang dapat membuat transaksi
+      allow create: if isRole(['bendahara']);
+
+      // Hanya Bendahara aktif yang dapat menghapus transaksi
+      allow delete: if isRole(['bendahara']);
+
+      // Bendahara dapat memperbarui seluruh transaksi.
+      // Ketua dan Wakil Ketua dapat memperbarui transaksi
+      // sesuai kebutuhan konfirmasi.
+      allow update: if isRole([
+        'bendahara',
+        'ketua',
+        'wakil_ketua'
+      ]);
+
+      // -------------------------------------------------
+      // Member Payments
+      // -------------------------------------------------
+
+      match /payments/{userId} {
+
+        allow read: if isActive();
+
+        // Anggota hanya dapat membuat atau memperbarui
+        // pembayaran miliknya sendiri.
+        // Bendahara dapat membuat atau memperbarui pembayaran
+        // anggota untuk kebutuhan verifikasi.
+        allow create, update: if isActive() && (
+          request.auth.uid == userId ||
+          role() == 'bendahara'
+        );
+
+        // Penghapusan pembayaran tidak diperbolehkan
+        allow delete: if false;
+      }
+    }
+  }
+}
