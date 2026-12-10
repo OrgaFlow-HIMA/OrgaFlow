@@ -1,4 +1,4 @@
-# Panduan Role-Based Access Control (RBAC) & Alur Sistem OrgaFlow
+# Panduan Mantap Role-Based Access Control (RBAC) & Alur Sistem OrgaFlow
 
 Dokumen ini merangkum pembagian hak akses tujuh peran resmi organisasi HIMA TI serta alur pengujian fungsional pada aplikasi **OrgaFlow**.
 
