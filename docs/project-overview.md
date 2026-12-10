@@ -19,3 +19,4 @@ OrgaFlow adalah aplikasi manajemen organisasi berbasis Flutter untuk membantu pe
 ## Catatan Pengembangan
 - Pengembangan fitur dan perbaikan UI dilakukan secara bertahap per *branch* sebelum digabungkan ke *branch* utama.
 - Utilitas UI bersama (seperti helper *snackbar*/notifikasi dan komponen *widget* umum) digunakan agar tampilan antarmuka tetap konsisten antarhalaman.
+-  Dokumentasi proyek pada folder `docs/` diperbarui secara berkala agar selaras dengan struktur fitur terbaru aplikasi.
