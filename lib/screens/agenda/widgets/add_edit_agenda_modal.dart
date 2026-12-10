@@ -145,70 +145,69 @@ class _AddEditAgendaModalState extends State<AddEditAgendaModal> {
   Future<void> _handleSubmit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    // Agenda online wajib punya link meeting
     if (_tipe == 'online' && _linkMeetingController.text.trim().isEmpty) {
-      if (_tipe == 'online' && _linkMeetingController.text.trim().isEmpty) {
-        showAppSnackBar(
-          context,
-          'Agenda online wajib menyertakan link Zoom atau Google Meet!',
-          type: AppToastType.error,
+      showAppSnackBar(
+        context,
+        'Agenda online wajib menyertakan link Zoom atau Google Meet!',
+        type: AppToastType.error,
+      );
+      return;
+    }
+
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      showAppSnackBar(
+        context,
+        'Sesi login tidak ditemukan. Silakan login kembali.',
+        type: AppToastType.error,
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      if (_isEdit) {
+        await widget.agendaService.updateAgenda(
+          agendaId: widget.agenda!.id,
+          judul: _judulController.text,
+          deskripsi: _deskripsiController.text,
+          kategori: _kategoriController.text,
+          tipe: _tipe,
+          lokasi: _lokasiController.text,
+          linkMeeting: _tipe == 'online' ? _linkMeetingController.text : null,
+          linkAbsensi: _tipe == 'online' ? _linkAbsensiController.text : null,
+          tanggalWaktu: _tanggalWaktu,
+          selesaiWaktu: _selesaiWaktu,
         );
-        return;
+      } else {
+        await widget.agendaService.createAgenda(
+          createdBy: uid,
+          judul: _judulController.text,
+          deskripsi: _deskripsiController.text,
+          kategori: _kategoriController.text,
+          tipe: _tipe,
+          lokasi: _lokasiController.text,
+          linkMeeting: _tipe == 'online' ? _linkMeetingController.text : null,
+          linkAbsensi: _tipe == 'online' ? _linkAbsensiController.text : null,
+          tanggalWaktu: _tanggalWaktu,
+          selesaiWaktu: _selesaiWaktu,
+        );
       }
 
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) {
-        showAppSnackBar(
-          context,
-          'Sesi login tidak ditemukan. Silakan login kembali.',
-          type: AppToastType.error,
-        );
-        return;
+      if (mounted) {
+        final msg = _isEdit
+            ? 'Agenda berhasil diperbarui!'
+            : 'Agenda berhasil ditambahkan!';
+        Navigator.of(context).pop();
+        showAppSnackBar(context, msg);
+        widget.onSuccess?.call();
       }
-
-      setState(() => _isLoading = true);
-
-      try {
-        if (_isEdit) {
-          await widget.agendaService.updateAgenda(
-            agendaId: widget.agenda!.id,
-            judul: _judulController.text,
-            deskripsi: _deskripsiController.text,
-            kategori: _kategoriController.text,
-            tipe: _tipe,
-            lokasi: _lokasiController.text,
-            linkMeeting: _tipe == 'online' ? _linkMeetingController.text : null,
-            linkAbsensi: _tipe == 'online' ? _linkAbsensiController.text : null,
-            tanggalWaktu: _tanggalWaktu,
-            selesaiWaktu: _selesaiWaktu,
-          );
-        } else {
-          await widget.agendaService.createAgenda(
-            createdBy: uid,
-            judul: _judulController.text,
-            deskripsi: _deskripsiController.text,
-            kategori: _kategoriController.text,
-            tipe: _tipe,
-            lokasi: _lokasiController.text,
-            linkMeeting: _tipe == 'online' ? _linkMeetingController.text : null,
-            linkAbsensi: _tipe == 'online' ? _linkAbsensiController.text : null,
-            tanggalWaktu: _tanggalWaktu,
-            selesaiWaktu: _selesaiWaktu,
-          );
-        }
-
-        if (mounted) {
-          final msg = _isEdit
-              ? 'Agenda berhasil diperbarui!'
-              : 'Agenda berhasil ditambahkan!';
-          Navigator.of(context).pop();
-          showAppSnackBar(context, msg);
-          widget.onSuccess?.call();
-        }
-      } catch (e) {
-        if (mounted) {
-          setState(() => _isLoading = false);
-          showAppSnackBar(context, 'Gagal menyimpan agenda: $e');
-        }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        showAppSnackBar(context, 'Gagal menyimpan agenda: $e');
       }
     }
   }
