@@ -52,7 +52,7 @@ Aplikasi terdiri dari beberapa modul (folder `lib/screens/`):
 
 ---
 
-## 🧰 Teknologi
+## Teknologi
 
 | Bagian | Teknologi |
 | --- | --- |
